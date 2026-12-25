@@ -1,0 +1,100 @@
+@if (page().items.length === 0) {
+  <div class="flex flex-col items-center justify-center gap-4 rounded-qc-panel border border-dashed border-qc-line bg-white px-6 py-14 text-center">
+    <p class="m-0 font-qc-display text-[20px] font-bold text-qc-ink">
+      Aucun QR code enregistré pour le moment
+    </p>
+    <p class="m-0 max-w-[460px] text-qc-body text-qc-muted">
+      Créez votre premier QR code : ses réglages sont enregistrés sous une clé courte unique, sans jamais perdre votre personnalisation.
+    </p>
+    <button
+      type="button"
+      data-action="create-empty"
+      (click)="createClick.emit()"
+      class="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-qc-pill bg-qc-accent px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-qc-accent-hover">
+      + Créer un QR code
+    </button>
+  </div>
+} @else {
+  <div class="grid grid-cols-1 gap-4 dk:grid-cols-2">
+    @for (qr of page().items; track qr.id) {
+      <article class="flex flex-col justify-between gap-4 rounded-qc-panel border border-qc-line bg-white p-5 transition-colors hover:border-qc-accent/40">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-start justify-between gap-3">
+            <h2 class="m-0 font-qc-display text-[18px] font-bold text-qc-ink break-words">
+              {{ qr.label }}
+            </h2>
+            <span class="shrink-0 rounded-qc-pill bg-qc-neutral-bg px-3 py-1 text-[12px] font-semibold uppercase tracking-wide text-qc-ink">
+              {{ kindLabel(qr.kind) }}
+            </span>
+          </div>
+
+          <p class="m-0 truncate text-[14px] text-qc-muted" [title]="payloadPreview(qr)">
+            {{ payloadPreview(qr) }}
+          </p>
+
+          <div class="mt-1 flex flex-wrap items-center gap-2 rounded-qc-md bg-qc-surface px-3 py-2 text-[13px]">
+            <span class="font-mono font-semibold text-qc-accent">{{ qr.shortUrl }}</span>
+            <button
+              type="button"
+              data-action="copy"
+              (click)="copyShortUrlClick.emit(qr)"
+              class="ml-auto cursor-pointer text-[12px] font-semibold text-qc-muted hover:text-qc-ink">
+              {{ copiedId() === qr.id ? 'Copié ✓' : 'Copier' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-qc-line pt-3">
+          <span class="text-[12px] text-qc-muted">
+            Modifié le {{ qr.updatedAt | date:'dd/MM/yyyy HH:mm' }}
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              data-action="view"
+              (click)="viewClick.emit(qr)"
+              class="cursor-pointer rounded-qc-md border border-qc-line px-3 py-1.5 text-[13px] font-semibold text-qc-ink hover:bg-qc-surface">
+              Voir
+            </button>
+            <button
+              type="button"
+              data-action="edit"
+              (click)="editClick.emit(qr)"
+              class="cursor-pointer rounded-qc-md border border-qc-line px-3 py-1.5 text-[13px] font-semibold text-qc-accent hover:bg-qc-surface">
+              Modifier
+            </button>
+            <button
+              type="button"
+              data-action="delete"
+              (click)="deleteClick.emit(qr)"
+              class="cursor-pointer rounded-qc-md border border-qc-line px-3 py-1.5 text-[13px] font-semibold text-red-600 hover:bg-red-50">
+              Supprimer
+            </button>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+
+  @if (page().totalPages > 1) {
+    <nav aria-label="Pagination des QR codes" class="mt-6 flex items-center justify-between gap-4">
+      <button
+        type="button"
+        [disabled]="page().page <= 0"
+        (click)="pageChange.emit(page().page - 1)"
+        class="cursor-pointer rounded-qc-md border border-qc-line bg-white px-4 py-2 text-[14px] font-semibold text-qc-ink disabled:cursor-not-allowed disabled:opacity-40">
+        Précédent
+      </button>
+      <span class="text-[14px] text-qc-muted">
+        Page {{ page().page + 1 }} / {{ page().totalPages }} ({{ page().totalItems }} QR codes)
+      </span>
+      <button
+        type="button"
+        [disabled]="page().page + 1 >= page().totalPages"
+        (click)="pageChange.emit(page().page + 1)"
+        class="cursor-pointer rounded-qc-md border border-qc-line bg-white px-4 py-2 text-[14px] font-semibold text-qc-ink disabled:cursor-not-allowed disabled:opacity-40">
+        Suivant
+      </button>
+    </nav>
+  }
+}

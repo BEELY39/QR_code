@@ -9,4 +9,6 @@ public record ApiError(String error) {
 
 	public static final String INVALID_REQUEST = "invalid_request";
 
+	public static final String QR_CODE_NOT_FOUND = "qr_code_not_found";
+
 }

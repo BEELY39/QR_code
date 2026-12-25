@@ -50,7 +50,18 @@ Back-end, depuis `qrcraft-api/` (Docker Desktop démarré pour les tests de base
 ## Workflow Spec Kit
 
 `/speckit-specify` → `/speckit-clarify` (facultatif) → `/speckit-plan` → `/speckit-tasks` →
-`/speckit-implement`. La feature active est indiquée par `.specify/feature.json`.
+**`/speckit-taskstoissues` (obligatoire)** → `/speckit-implement`. La feature active est indiquée par
+`.specify/feature.json`.
+
+- **Enchaînement continu après clarification** : dès que les questions de clarification sont
+  tranchées (ou s'il n'y en a aucune), l'agent **enchaîne directement** les étapes suivantes du
+  sprint (`plan` → `tasks` → **`taskstoissues`** → `implement`, build et tests inclus) sans marquer
+  de pause ni demander de feu vert intermédiaire. Seules les actions Git/GitHub soumises à accord
+  explicite (push, fusion de PR, fermeture d'issues) attendent la validation de l'utilisateur.
+- **Traçabilité GitHub avant le code** : aucune implémentation ne démarre tant que le jalon
+  (milestone), l'epic et les issues GitHub de la feature n'ont pas été créés et reportés dans le
+  tableau « Suivi GitHub » de `tasks.md` (en français pur UTF-8, via script Node.js sous Windows
+  pour éviter toute corruption d'accents).
 
 **Reprise par l'autre agent** : l'avancement se lit dans `specs/NNN-*/tasks.md`. Cocher chaque tâche dès
 qu'elle est terminée ; l'agent qui reprend part des cases non cochées et ne refait pas les autres.
@@ -77,15 +88,29 @@ Si un générateur Java est ajouté au projet un jour, il devient obligatoire et
 
 ### Cycle d'un sprint — ordre impératif, aucune étape sautée
 
-1. **Squelettes et tests (TDD, phase rouge)** : générer par CLI les fichiers nécessaires, puis écrire
-   les tests unitaires (logique métier) et d'intégration (`@SpringBootTest`, `@WebMvcTest`, tests de
-   composants). Ils doivent échouer.
-2. **Code** : compléter les fichiers générés jusqu'à satisfaire la spec Spec Kit et faire passer ces
-   tests, en respectant l'architecture et les conventions.
+1. **Squelettes et tests (avant le code)** : générer par CLI les fichiers nécessaires, puis écrire les
+   tests unitaires (logique métier) et d'intégration (`@SpringBootTest`, `@WebMvcTest`, tests de
+   composants) **directement à partir de la spec Spec Kit**. Ces tests définissent le comportement
+   attendu avant toute implémentation (pas de phase « rouge » artificielle).
+2. **Code** : implémenter la fonctionnalité dans les fichiers générés jusqu'à satisfaire la spec, en
+   respectant l'architecture et les conventions.
 3. **Build — bloquant** : lancer le build. En échec (compilation, typage, packaging) : **interdit** de
-   lancer les tests ou de passer à la suite ; corriger et relancer jusqu'au succès complet.
-4. **Tests — bloquant** : lancer toute la suite (unitaires + intégration). Un test en échec : corriger,
-   relancer le build (étape 3), puis les tests (étape 4). Tout vert : sprint validé.
+   lancer les tests ou de passer à la suite ; corriger le code et relancer jusqu'au succès complet.
+4. **Tests — bloquant** : lancer toute la suite (unitaires + intégration) pour vérifier que
+   l'implémentation fonctionne. En cas d'échec, corriger le code, relancer le build (étape 3), puis
+   les tests (étape 4). Tout vert : sprint validé.
+
+#### Immutabilité des tests (règle anti-biais)
+
+- Les tests écrits à l'étape 1 forment le **contrat de validation** du sprint : ils sont **gelés** dès
+  le passage à l'étape 2.
+- À l'étape 4, si un test échoue, c'est que l'implémentation a un défaut : **on corrige le code, jamais
+  le test pour le faire passer**.
+- Strictement interdit : assouplir une assertion, supprimer un cas limite, désactiver un test
+  (`@Disabled`, `.skip`) ou réécrire un test pour coller au comportement du code produit.
+- **Seule exception** : une erreur manifeste dans le test lui-même (faute de syntaxe/setup, ou
+  contradiction avérée avec la spec). Dans ce cas, l'agent le **signale et le justifie explicitement**
+  à l'utilisateur avant toute modification.
 
 | Projet | Étape 3 — build | Étape 4 — tests |
 |---|---|---|
@@ -118,20 +143,23 @@ d'implémentation, et chaque story se clôt par build puis tests.
 - **011 — Refonte design public** : implémentée sur `feat/011-refonte-design-landing`, PR
   [#210](https://github.com/BEELY39/QR_code/pull/210) **fusionnée dans `main`**. Tâches restantes dans
   `specs/011-refonte-design-landing/tasks.md` (T066, T068, T073 – T076, T080).
-- **012 — Socle back-end** : implémenté sur `feat/012-backend-dependencies` (branche partie de `main`).
-  Ajouts : Caffeine, `maxmind-db` 4.2.0 (pas `geoip2`, qui tire Jackson 2), Yauaa 8.3.0,
-  Testcontainers 2, `spring-boot-docker-compose`. Mode d'emploi : `qrcraft-api/README.md`.
-  Issues #211 – #217, epic #218, jalon « 012 — Socle back-end ».
-  `./mvnw clean verify` vert (71 tests, ~100 s) ; `spring-boot:run` validé (port 8081 sur le poste
-  de l'utilisateur : CrowdSec occupe 8080). **Reste** : push et PR (T055), sur accord de l'utilisateur.
-- **013 — Authentification Google** : **implémentée** sur `feat/013-google-jwt-auth` (branche issue de
-  `feat/012-backend-dependencies`, toutes deux non poussées). Connexion par **fenêtre Google** (pas de
-  secret client, pas d'URI de redirection), **Google uniquement**, session **7 jours** dans le cookie
-  `qrcraft_session` (`HttpOnly`, `SameSite=Strict`, `Path=/api`) ; `POST /api/auth/google`,
-  `GET /api/me`, `POST /api/auth/logout` ; table `users` (V1) ; site : `/connexion`, `/inscription`,
-  `/app` (garde, rendu client), barre de navigation connectée. Guide : `docs/google-oauth.md`.
-  Build et tests verts : 96 tests API, 206 tests site. Module Google absent de l'accueil (vérifié).
-  **Reste** : essai réel avec un compte Google par le propriétaire (T075), puis push et PR (T077) sur
-  son accord. Issues #219 – #224, epic #225.
-- **Suite prévue** : entités `Campaign`, `QrCode`, `Scan`, `ScanDailyRollup` et leurs migrations
-  Flyway, puis redirection `/r/{shortCode}`.
+- **012 — Socle back-end** : PR [#226](https://github.com/BEELY39/QR_code/pull/226) **fusionnée dans
+  `dev`** (issues #211 – #218 fermées). Caffeine, `maxmind-db` 4.2.0, Yauaa 8.3.0, Testcontainers 2,
+  `spring-boot-docker-compose`. Mode d'emploi : `qrcraft-api/README.md`.
+- **013 — Authentification Google** : PR [#227](https://github.com/BEELY39/QR_code/pull/227)
+  **fusionnée dans `dev`**. Connexion par **fenêtre Google** (Google uniquement, session 7 jours
+  dans le cookie `qrcraft_session` `HttpOnly` / `SameSite=Strict` / `Path=/api`), `POST /api/auth/google`,
+  `GET /api/me`, `POST /api/auth/logout`, table `users` (`V1`), `/connexion`, `/inscription`, `/app`.
+  Issues #219 – #225 encore ouvertes sur GitHub (fusion sur `dev`, pas encore `main`).
+- **014 — CRUD des QR codes enregistrés** : **implémentée** sur `feat/014-qr-code-crud` (branche
+  issue de `dev`). Migration `V2__create_qr_codes.sql` (`qr_codes`, FK `users`, `jsonb` payload &
+  design, zéro image QR stockée côté serveur), double identifiant immuable **UUIDv7** (Epoch 1970) +
+  **clé courte Base62 de 8 caractères** (`/r/{shortCode}`), API REST `/api/qr-codes` (`POST`, `GET`
+  paginé, `GET/{id}`, `PUT/{id}`, `DELETE/{id}`) avec isolation stricte (`404`), et tableau de bord
+  `/app` réutilisant `SimulatorSectionComponent` (création, liste paginée, détail reconstruit côté
+  navigateur, édition sans altérer la clé courte, suppression confirmée).
+  Build et tests verts : **113 tests API**, **222 tests site**. Issues #229 – #232, epic #228, jalon
+  « 014 — CRUD des QR codes enregistrés ». **Reste** : commit, push et PR sur accord explicite de
+  l'utilisateur.
+- **Suite prévue** : redirection publique `GET /r/{shortCode}` (cache Caffeine + `ScanContextService`
+  + enregistrement asynchrone borné des scans), entités `Campaign`, `Scan`, `ScanDailyRollup`.

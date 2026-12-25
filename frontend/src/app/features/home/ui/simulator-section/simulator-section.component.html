@@ -1,13 +1,16 @@
 <!-- STUDIO : aperçu en haut sur mobile, options derrière un bouton (FR-028) -->
-<section id="simulateur" class="mx-auto w-full max-w-qc scroll-mt-0 px-4 py-14 dk:px-8 dk:py-28">
+<section [attr.id]="embedded() ? null : 'simulateur'"
+         [ngClass]="embedded() ? 'w-full' : 'mx-auto w-full max-w-qc scroll-mt-0 px-4 py-14 dk:px-8 dk:py-28'">
 
-  <div class="flex max-w-[720px] flex-col gap-4">
-    <span class="text-[12px] font-semibold uppercase tracking-[0.08em] text-qc-accent dk:text-[13px]">Studio vectoriel</span>
-    <h2 class="font-qc-display text-qc-h2-m font-bold tracking-[-0.03em] dk:text-qc-h2 text-qc-text">Créez votre QR code en direct.</h2>
-    <p class="hidden text-[18px] leading-[1.6] text-qc-muted dk:block">Gratuit, sans inscription. Tout est généré dans votre navigateur.</p>
-  </div>
+  @if (!embedded()) {
+    <div class="flex max-w-[720px] flex-col gap-4">
+      <span class="text-[12px] font-semibold uppercase tracking-[0.08em] text-qc-accent dk:text-[13px]">Studio vectoriel</span>
+      <h2 class="font-qc-display text-qc-h2-m font-bold tracking-[-0.03em] dk:text-qc-h2 text-qc-text">Créez votre QR code en direct.</h2>
+      <p class="hidden text-[18px] leading-[1.6] text-qc-muted dk:block">Gratuit, sans inscription. Tout est généré dans votre navigateur.</p>
+    </div>
+  }
 
-  <div class="mt-8 flex flex-col overflow-hidden rounded-qc-panel border border-qc-line dk:mt-12 dk:flex-row dk:flex-wrap">
+  <div [ngClass]="embedded() ? 'flex flex-col overflow-hidden rounded-qc-panel border border-qc-line bg-white dk:flex-row dk:flex-wrap' : 'mt-8 flex flex-col overflow-hidden rounded-qc-panel border border-qc-line dk:mt-12 dk:flex-row dk:flex-wrap'">
 
     <!-- Colonne réglages -->
     <div class="order-2 flex min-w-0 flex-col gap-6 p-5 dk:order-1 dk:flex-[999_1_520px] dk:gap-7 dk:p-9">

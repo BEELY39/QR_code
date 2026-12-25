@@ -7,23 +7,56 @@
         </span>
         <span class="font-qc-display text-[20px] font-bold">QRCraft</span>
       </a>
+
+      <div class="flex items-center gap-4">
+        <a routerLink="/" fragment="studio" class="text-[14px] font-semibold text-qc-muted hover:text-qc-ink">
+          Studio public
+        </a>
+        @if (auth.user()) {
+          <button
+            id="app-logout-button"
+            type="button"
+            (click)="auth.logout()"
+            class="cursor-pointer text-[14px] font-medium text-qc-muted hover:text-qc-ink">
+            Se déconnecter
+          </button>
+        }
+      </div>
     </div>
   </header>
 
-  <section class="mx-auto flex w-full max-w-qc flex-col gap-6 px-4 py-10 dk:px-8 dk:py-16">
+  <section class="mx-auto flex w-full max-w-qc flex-col gap-6 px-4 py-8 dk:px-8 dk:py-12">
     @if (auth.user(); as user) {
-      <div class="flex items-center gap-4">
-        @if (user.pictureUrl) {
-          <img [src]="user.pictureUrl" alt="" width="56" height="56" referrerpolicy="no-referrer"
-               class="h-14 w-14 rounded-qc-pill object-cover" />
-        } @else {
-          <span class="flex h-14 w-14 items-center justify-center rounded-qc-pill bg-qc-accent font-qc-display text-[22px] font-bold text-white">
-            {{ initial(user.displayName) }}
-          </span>
+      <!-- En-tête utilisateur + CTA principal Créer un QR code -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          @if (user.pictureUrl) {
+            <img [src]="user.pictureUrl" alt="" width="56" height="56" referrerpolicy="no-referrer"
+                 class="h-14 w-14 rounded-qc-pill object-cover" />
+          } @else {
+            <span class="flex h-14 w-14 items-center justify-center rounded-qc-pill bg-qc-accent font-qc-display text-[22px] font-bold text-white">
+              {{ initial(user.displayName) }}
+            </span>
+          }
+          <div>
+            <h1 class="m-0 font-qc-display text-[28px] dk:text-[34px] font-bold tracking-[-0.03em]">
+              Bonjour, {{ user.displayName }}
+            </h1>
+            <p class="m-0 mt-0.5 text-[14px] text-qc-muted">
+              Créez, personnalisez et modifiez vos QR codes enregistrés à tout moment.
+            </p>
+          </div>
+        </div>
+
+        @if (viewState().kind === 'list') {
+          <button
+            id="dashboard-create-qr-btn"
+            type="button"
+            (click)="openCreate()"
+            class="inline-flex cursor-pointer items-center gap-2 rounded-qc-pill bg-qc-accent px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-qc-accent-hover">
+            + Créer un QR code
+          </button>
         }
-        <h1 class="m-0 font-qc-display text-[30px] dk:text-[36px] font-bold tracking-[-0.03em]">
-          Bonjour, {{ user.displayName }}
-        </h1>
       </div>
 
       @if (newAccount()) {
@@ -32,17 +65,234 @@
         </p>
       }
 
-      <p class="m-0 max-w-[640px] text-qc-body text-qc-muted">
-        Votre espace connecté accueillera bientôt vos campagnes, vos QR dynamiques et leurs statistiques.
-        En attendant, le Studio reste ouvert à tous.
-      </p>
+      @if (feedbackMessage(); as feedback) {
+        <p class="m-0 rounded-qc-md bg-qc-success-bg px-4 py-3 text-[14px] font-medium text-qc-success">
+          {{ feedback }}
+        </p>
+      }
 
-      <div class="flex flex-wrap items-center gap-6">
-        <a routerLink="/" fragment="studio" class="font-semibold text-qc-accent hover:text-qc-accent-hover">Ouvrir le Studio</a>
-        <button id="app-logout-button" type="button" (click)="auth.logout()" class="cursor-pointer font-medium text-qc-muted hover:text-qc-ink">Se déconnecter</button>
-      </div>
+      @if (actionError(); as error) {
+        <p role="alert" class="m-0 rounded-qc-md border border-red-200 bg-red-50 px-4 py-3 text-[14px] font-medium text-red-700">
+          {{ error }}
+        </p>
+      }
+
+      <!-- Contenu principal piloté par union discriminée DashboardViewState -->
+      @switch (viewState().kind) {
+        @case ('list') {
+          @switch (listState().kind) {
+            @case ('loading') {
+              <p class="m-0 text-qc-body text-qc-muted">Chargement de vos QR codes…</p>
+            }
+            @case ('error') {
+              @if (listState(); as errState) {
+                @if (errState.kind === 'error') {
+                  <div class="flex flex-wrap items-center justify-between gap-4 rounded-qc-panel border border-red-200 bg-red-50 p-5">
+                    <p class="m-0 text-[14px] text-red-700">{{ errState.message }}</p>
+                    <button
+                      type="button"
+                      (click)="loadPage(0)"
+                      class="cursor-pointer rounded-qc-md border border-red-300 bg-white px-4 py-2 text-[13px] font-semibold text-red-700">
+                      Réessayer
+                    </button>
+                  </div>
+                }
+              }
+            }
+            @case ('ready') {
+              @if (listState(); as readyState) {
+                @if (readyState.kind === 'ready') {
+                  <app-qr-code-list
+                    [page]="readyState.page"
+                    [copiedId]="copiedQrId()"
+                    (createClick)="openCreate()"
+                    (viewClick)="openDetail($event)"
+                    (editClick)="openEdit($event)"
+                    (deleteClick)="requestDelete($event)"
+                    (copyShortUrlClick)="copyShortUrl($event)"
+                    (pageChange)="loadPage($event)" />
+                }
+              }
+            }
+          }
+        }
+
+        @case ('detail') {
+          @if (viewState(); as currentView) {
+            @if (currentView.kind === 'detail') {
+              <app-qr-code-detail
+                [qr]="currentView.qr"
+                [svgMarkup]="editor.qrSvgMarkup()"
+                [copied]="copiedQrId() === currentView.qr.id"
+                (backClick)="backToList()"
+                (editClick)="openEdit(currentView.qr)"
+                (deleteClick)="requestDelete(currentView.qr)"
+                (copyShortUrlClick)="copyShortUrl(currentView.qr)"
+                (downloadSvgClick)="editor.downloadSvg()"
+                (downloadPngClick)="editor.downloadPng()" />
+            }
+          }
+        }
+
+        @case ('create') {
+          <div class="flex flex-col gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 rounded-qc-panel border border-qc-line bg-white p-5">
+              <div class="flex flex-1 flex-col gap-1.5 min-w-[240px]">
+                <label for="qr-label-input" class="text-[14px] font-semibold text-qc-ink">
+                  Nom du QR code (libellé)
+                </label>
+                <input
+                  id="qr-label-input"
+                  type="text"
+                  maxlength="120"
+                  placeholder="Ex. Menu terrasse, Affiche gare, Wi-Fi salle…"
+                  [value]="editor.label()"
+                  (input)="onLabelInput($event)"
+                  class="w-full rounded-qc-md border border-qc-line bg-qc-surface px-4 py-2.5 text-[15px] text-qc-ink focus:border-qc-accent focus:outline-none" />
+              </div>
+
+              <div class="flex items-center gap-3 self-end">
+                <button
+                  type="button"
+                  (click)="backToList()"
+                  class="cursor-pointer rounded-qc-pill border border-qc-line bg-white px-5 py-2.5 text-[14px] font-semibold text-qc-muted hover:text-qc-ink">
+                  Annuler
+                </button>
+                <button
+                  id="qr-save-btn"
+                  type="button"
+                  [disabled]="saving()"
+                  (click)="saveEditor()"
+                  class="cursor-pointer rounded-qc-pill bg-qc-accent px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-qc-accent-hover disabled:opacity-50">
+                  {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+                </button>
+              </div>
+            </div>
+
+            <app-simulator-section
+              [embedded]="true"
+              [mode]="editor.mode()"
+              [rawValue]="editor.rawValue()"
+              [palettes]="editor.palettes()"
+              [selectedPalette]="editor.selectedPalette()"
+              [bottomText]="editor.bottomText()"
+              [displayUrl]="editor.displayUrl()"
+              [qrSvgMarkup]="editor.qrSvgMarkup()"
+              [isGenerating]="editor.isGenerating()"
+              [wifiConfig]="editor.wifiConfig()"
+              [design]="editor.design()"
+              (modeChange)="editor.setMode($event)"
+              (valueChange)="editor.setValue($event)"
+              (wifiConfigChange)="editor.setWifiConfig($event)"
+              (paletteSelect)="editor.selectPalette($event)"
+              (bottomTextChange)="editor.setBottomText($event)"
+              (designChange)="editor.updateDesign($event)"
+              (downloadClick)="editor.downloadSvg()"
+              (downloadPngClick)="editor.downloadPng()"
+              (printPackClick)="editor.downloadPrintPack($event.format, $event.withCredit)" />
+          </div>
+        }
+
+        @case ('edit') {
+          <div class="flex flex-col gap-5">
+            @if (editor.shortUrl(); as savedLink) {
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-qc-md border border-qc-accent/30 bg-white px-4 py-3 text-[14px]">
+                <span class="text-qc-muted">
+                  Lien d’indexation immuable conservé :
+                  <strong class="font-mono text-qc-accent">{{ savedLink }}</strong>
+                </span>
+                <span class="text-[12px] text-qc-muted">Modifier le contenu ne change jamais cette clé.</span>
+              </div>
+            }
+
+            <div class="flex flex-wrap items-center justify-between gap-4 rounded-qc-panel border border-qc-line bg-white p-5">
+              <div class="flex flex-1 flex-col gap-1.5 min-w-[240px]">
+                <label for="qr-label-input" class="text-[14px] font-semibold text-qc-ink">
+                  Nom du QR code (libellé)
+                </label>
+                <input
+                  id="qr-label-input"
+                  type="text"
+                  maxlength="120"
+                  [value]="editor.label()"
+                  (input)="onLabelInput($event)"
+                  class="w-full rounded-qc-md border border-qc-line bg-qc-surface px-4 py-2.5 text-[15px] text-qc-ink focus:border-qc-accent focus:outline-none" />
+              </div>
+
+              <div class="flex items-center gap-3 self-end">
+                <button
+                  type="button"
+                  (click)="backToList()"
+                  class="cursor-pointer rounded-qc-pill border border-qc-line bg-white px-5 py-2.5 text-[14px] font-semibold text-qc-muted hover:text-qc-ink">
+                  Annuler
+                </button>
+                <button
+                  id="qr-save-btn"
+                  type="button"
+                  [disabled]="saving()"
+                  (click)="saveEditor()"
+                  class="cursor-pointer rounded-qc-pill bg-qc-accent px-6 py-2.5 text-[14px] font-semibold text-white hover:bg-qc-accent-hover disabled:opacity-50">
+                  {{ saving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+                </button>
+              </div>
+            </div>
+
+            <app-simulator-section
+              [embedded]="true"
+              [mode]="editor.mode()"
+              [rawValue]="editor.rawValue()"
+              [palettes]="editor.palettes()"
+              [selectedPalette]="editor.selectedPalette()"
+              [bottomText]="editor.bottomText()"
+              [displayUrl]="editor.displayUrl()"
+              [qrSvgMarkup]="editor.qrSvgMarkup()"
+              [isGenerating]="editor.isGenerating()"
+              [wifiConfig]="editor.wifiConfig()"
+              [design]="editor.design()"
+              (modeChange)="editor.setMode($event)"
+              (valueChange)="editor.setValue($event)"
+              (wifiConfigChange)="editor.setWifiConfig($event)"
+              (paletteSelect)="editor.selectPalette($event)"
+              (bottomTextChange)="editor.setBottomText($event)"
+              (designChange)="editor.updateDesign($event)"
+              (downloadClick)="editor.downloadSvg()"
+              (downloadPngClick)="editor.downloadPng()"
+              (printPackClick)="editor.downloadPrintPack($event.format, $event.withCredit)" />
+          </div>
+        }
+      }
     } @else {
       <p class="m-0 text-qc-body text-qc-muted">Chargement de votre espace…</p>
     }
   </section>
+
+  <!-- Confirmation explicite de suppression (US4) -->
+  @if (pendingDelete(); as target) {
+    <div id="delete-confirm-dialog" role="dialog" aria-modal="true"
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div class="w-full max-w-[440px] rounded-qc-panel bg-white p-6 shadow-xl">
+        <h2 class="m-0 font-qc-display text-[20px] font-bold text-qc-ink">Supprimer ce QR code ?</h2>
+        <p class="mt-2 text-[14px] text-qc-muted">
+          Le QR code <strong>« {{ target.label }} »</strong> (clé <code>{{ target.shortCode }}</code>) sera supprimé définitivement.
+        </p>
+        <div class="mt-6 flex justify-end gap-3">
+          <button
+            id="delete-cancel-btn"
+            type="button"
+            (click)="cancelDelete()"
+            class="cursor-pointer rounded-qc-pill border border-qc-line bg-white px-5 py-2 text-[14px] font-semibold text-qc-ink hover:bg-qc-surface">
+            Annuler
+          </button>
+          <button
+            id="delete-confirm-btn"
+            type="button"
+            [disabled]="deleting()"
+            (click)="confirmDelete()"
+            class="cursor-pointer rounded-qc-pill bg-red-600 px-5 py-2 text-[14px] font-semibold text-white hover:bg-red-700 disabled:opacity-50">
+            {{ deleting() ? 'Suppression…' : 'Supprimer définitivement' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 </main>

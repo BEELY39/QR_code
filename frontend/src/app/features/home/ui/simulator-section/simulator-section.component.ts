@@ -40,6 +40,8 @@ export class SimulatorSectionComponent {
   readonly isGenerating = input<boolean>(false);
   readonly wifiConfig = input<WifiConfig | null>(null);
   readonly design = input.required<QrDesignOptions>();
+  /** Mode embarqué dans `/app` : masque l'en-tête marketing de la landing publique. */
+  readonly embedded = input<boolean>(false);
 
   readonly modeChange = output<InputMode>();
   readonly wifiConfigChange = output<WifiConfig>();

@@ -10,6 +10,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import fr.qrcodecraft.api.qrcode.InvalidQrCodeException;
+import fr.qrcodecraft.api.qrcode.QrCodeNotFoundException;
 import fr.qrcodecraft.api.user.GoogleLoginException;
 
 /** Traduit les erreurs en réponses {@link ApiError} (contracts/auth-api.md). */
@@ -18,10 +22,17 @@ public class ApiExceptionHandler {
 
 	private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
-	@ExceptionHandler({ MethodArgumentNotValidException.class, HttpMessageNotReadableException.class })
+	@ExceptionHandler({ MethodArgumentNotValidException.class, HttpMessageNotReadableException.class,
+			InvalidQrCodeException.class, MethodArgumentTypeMismatchException.class })
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	ApiError invalidRequest() {
 		return new ApiError(ApiError.INVALID_REQUEST);
+	}
+
+	@ExceptionHandler(QrCodeNotFoundException.class)
+	@ResponseStatus(HttpStatus.NOT_FOUND)
+	ApiError qrCodeNotFound() {
+		return new ApiError(ApiError.QR_CODE_NOT_FOUND);
 	}
 
 	/**

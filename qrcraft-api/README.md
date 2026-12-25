@@ -52,8 +52,25 @@ Un secret préfixé `dev-only-` ou `test-only-` fait échouer le démarrage hors
 | `QRCRAFT_SECURITY_GOOGLE_CLIENT_ID` | oui | `<n>.apps.googleusercontent.com` (public, cf. `docs/google-oauth.md`) |
 | `QRCRAFT_CORS_ALLOWED_ORIGINS` | non | origines du site, défaut `https://qrcode-craft.fr,https://www.qrcode-craft.fr` |
 | `QRCRAFT_GEOIP_DATABASE_PATH` | non | chemin du fichier `.mmdb` ; absent = ville et pays non renseignés |
+| `QRCRAFT_PUBLIC_BASE_URL` | non | URL publique servant à composer `/r/{shortCode}`, défaut `https://qrcode-craft.fr` |
 
 Sans ces variables, le jar refuse de démarrer et nomme la première propriété manquante.
+
+## QR codes enregistrés (CRUD)
+
+Chaque QR code enregistré appartient à un compte (`users`) et stocke uniquement les paramètres
+saisis dans le studio (`payload` et `design` en `jsonb`, migration `V2__create_qr_codes.sql`) —
+aucune image QR générée n'est stockée côté serveur. Il reçoit un double identifiant immuable :
+un **UUIDv7** horodaté (Epoch 1970) et une **clé publique courte Base62 de 8 caractères**
+(`/r/{shortCode}`).
+
+| Méthode | Chemin | Accès | Effet |
+|---|---|---|---|
+| `GET` | `/api/qr-codes?page=0&size=20` | session | liste paginée (plafond 50), triée par date de mise à jour décroissante |
+| `GET` | `/api/qr-codes/{id}` | session | détail du QR code (`404` si inexistant ou autre compte) |
+| `POST` | `/api/qr-codes` | session | crée un QR code (`201` + `Location`) |
+| `PUT` | `/api/qr-codes/{id}` | session | met à jour libellé/type/contenu/design sans jamais altérer `shortCode` |
+| `DELETE` | `/api/qr-codes/{id}` | session | supprime définitivement (`204`) |
 
 ## Connexion Google
 
