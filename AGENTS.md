@@ -191,15 +191,22 @@ Plan détaillé, justification et checklist complète dans [`docs/tracking-archi
   `AnalyticsCurveCardComponent`, `AnalyticsInsightsRowComponent`, table CRUD réelle). Modules figés
   inventoriés dans [`docs/dashboard-dynamic-modules.md`](docs/dashboard-dynamic-modules.md).
   Jalon n° 5, epic #233, issues #234 – #237.
-- **016 — Redirection publique & Tracking asynchrone des scans** : **implémentée et validée** sur
-  `feat/016-redirection-tracking-scans` (issue de `dev`). Migration `V3__create_scans.sql` (index
-  `(qr_code_id, scanned_at DESC)`, `ON DELETE CASCADE`, zéro IP, zéro `@ManyToOne`), `GET/HEAD /r/{shortCode}`
-  (`302 Found`, anti-Open Redirect, cache Caffeine `redirect-rules` sur `RedirectRule` léger + éviction
-  `PUT`/`DELETE` dans `QrCodeService`), `DeviceResolver` borné à `1 000` entrées, exécuteur async
-  `scanTrackingExecutor` borné (`maxPoolSize=2`, file `500`, `DiscardPolicy`), filtrage `HEAD`/bots.
-  **130/130 tests Maven (`clean verify` + Testcontainers PostgreSQL 17) verts**. Jalon n° 6, epic
-  #241, issues #238 – #240. **Reste** : fusion/push dans `dev` sur accord explicite de l'utilisateur.
-- **Suite prévue** : **Sprint 017** (agrégations SQL `GROUP BY` + `AT TIME ZONE :tz`, rollups
-  journaliers `V4__create_scan_daily_rollups.sql`, API `/api/analytics/*` et branchement de
-  `DashboardAnalyticsService` sur les 12 modules de `/app`), puis **Sprint 018** (`Campaign`, tags,
-  UTM, A/B testing) et **Sprint 019** (Dockerfile JRE 21 Alpine + mesure `docker stats` Dokploy).
+- **016 — Redirection publique & Tracking asynchrone des scans** : **fusionnée dans `dev`**
+  (poussée sur `origin/dev`). Migration `V3__create_scans.sql` (index `(qr_code_id, scanned_at DESC)`,
+  `ON DELETE CASCADE`, zéro IP, zéro `@ManyToOne`), `GET/HEAD /r/{shortCode}` (`302 Found`,
+  anti-Open Redirect, cache Caffeine `redirect-rules` sur `RedirectRule` léger + éviction
+  `PUT`/`DELETE`), `DeviceResolver` borné à `1 000` entrées, exécuteur async `scanTrackingExecutor`
+  borné (`maxPoolSize=2`, file `500`, `DiscardPolicy`), filtrage `HEAD`/bots. Jalon n° 6, epic #241,
+  issues #238 – #240.
+- **017 — Agrégations SQL & Dynamisation des statistiques (`/app`)** : **implémentée et validée**
+  sur `feat/017-analytics-dashboard-dynamique` (issue de `dev`). Migration `V4__create_scan_daily_rollups.sql`,
+  `AnalyticsRepository` 100 % SQL `GROUP BY` + `AT TIME ZONE :tz` (zéro `findAll()` en RAM),
+  `AnalyticsService` (validation stricte `ZoneId.of(tz)`), `GET /api/analytics/overview` et
+  `GET /api/analytics/export?format=csv` (UTF-8 RGPD sans IP), `DashboardAnalyticsService` généré
+  via Angular CLI et branchement temps réel des 12 modules de `/app` (4 KPI, courbe SVG, appareils &
+  recommandation, rapport sponsor CSV/PDF avec `URL.revokeObjectURL()`, colonnes dynamiques
+  `Scans (7 j)` et `Pic horaire`). **138/138 tests Maven (`clean verify`) et 52/52 fichiers (242/242
+  tests) Vitest verts**. Jalon n° 7, epic #245, issues #242 – #244. **Reste** : fusion/push dans
+  `dev` sur accord explicite de l'utilisateur.
+- **Suite prévue** : **Sprint 018** (`Campaign`, emplacements déclarés, tags, UTM, A/B testing),
+  puis **Sprint 019** (Dockerfile JRE 21 Alpine + mesure `docker stats` Dokploy).

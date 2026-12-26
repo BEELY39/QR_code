@@ -1,9 +1,7 @@
 # Modules analytiques dynamiques du tableau de bord (`/app`)
 
-Ce document recense **tous les modules actuellement figés (statiques)** dans le nouveau design du tableau de bord `/app` (`feat/015-redesign-organique-stitch`) afin de pouvoir brancher rapidement les futurs services front-end et endpoints back-end dès les prochains sprints (redirection `/r/{shortCode}`, table `scans`, `scan_daily_rollups`, campagnes et rapports).
-
-> **Principe d'architecture déjà en place** : tous les composants visuels de `/app` sont des **Dumb Components** alimentés par un contrat unique `DashboardAnalyticsSnapshot` ([dashboard-analytics.model.ts](../frontend/src/app/features/app-home/models/dashboard-analytics.model.ts)).
-> Pour passer du figé au dynamique, il suffira de créer un **`DashboardAnalyticsService`** Angular et de remplacer `STATIC_DASHBOARD_ANALYTICS_DEFAULT` dans `AppHomeComponent` — **sans réécrire l'UI**.
+> **Statut (Sprint 017 — 26 déc. 2026)** : **Les 12 modules M1 à M12 ci-dessous sont désormais 100 % DYNAMISÉS** et alimentés en temps réel par `DashboardAnalyticsService` → `GET /api/analytics/overview` & `GET /api/analytics/export` (agrégations 100 % SQL `GROUP BY` + `AT TIME ZONE :tz`, zéro `findAll()` en mémoire, conforme RGPD sans IP).
+> Seul le regroupement par **Campagne** (filtre `campaignName` dans M12) reste planifié pour le **Sprint 018**.
 
 ---
 

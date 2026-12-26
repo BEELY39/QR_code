@@ -12,6 +12,7 @@ import {
 } from '../../core/qr-codes/saved-qr-code.model';
 import { SimulatorSectionComponent } from '../home/ui/simulator-section/simulator-section.component';
 import { DashboardQrEditorService } from './data-access/dashboard-qr-editor.service';
+import { DashboardAnalyticsService, SnapshotContextMeta } from './data-access/dashboard-analytics.service';
 import { QrCodeListComponent } from './ui/qr-code-list/qr-code-list.component';
 import { QrCodeDetailComponent } from './ui/qr-code-detail/qr-code-detail.component';
 import { AppTopbarComponent } from './ui/app-topbar/app-topbar.component';
@@ -21,20 +22,20 @@ import {
   ReportExportFormat,
 } from './ui/analytics-insights-row/analytics-insights-row.component';
 import {
+  AnalyticsApiError,
+  AnalyticsLoadState,
+  AnalyticsPeriod,
   AppTopbarTab,
   DashboardAnalyticsSnapshot,
-  STATIC_DASHBOARD_ANALYTICS_DEFAULT,
+  EMPTY_DASHBOARD_ANALYTICS,
+  QrScanSummary,
   TopbarQrOption,
 } from './models/dashboard-analytics.model';
 
 /**
- * Tableau de bord connecté `/app` (Smart component) — Design épuré orienté analytique
- * (barre supérieure sombre plein cadre, 4 KPI, courbe SVG interactive, appareils & rapport sponsor,
- * table CRUD réelle des QR codes enregistrés).
- *
- * Les métriques de suivi sont figées dans un premier temps (`STATIC_DASHBOARD_ANALYTICS_DEFAULT`).
- * Voir `docs/dashboard-dynamic-modules.md` pour la liste complète des modules à brancher
- * sur le futur `DashboardAnalyticsService`.
+ * Tableau de bord connecté `/app` (Smart component) — 100 % dynamique.
+ * Orchestre le CRUD PostgreSQL (`QrCodesApiService`), les statistiques temps réel
+ * agrégées en SQL (`DashboardAnalyticsService`) et l'export CSV/PDF conforme RGPD.
  */
 @Component({
   selector: 'app-app-home',
@@ -53,6 +54,7 @@ export class AppHomeComponent {
   private readonly router = inject(Router);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly qrCodesApi = inject(QrCodesApiService);
+  private readonly analyticsApi = inject(DashboardAnalyticsService);
 
   readonly auth = inject(AuthService);
   readonly editor = inject(DashboardQrEditorService);
@@ -66,10 +68,19 @@ export class AppHomeComponent {
   /** État de chargement de la liste paginée. */
   readonly listState = signal<QrListLoadState>({ kind: 'loading' });
 
+  /** État de chargement des statistiques SQL temps réel (union discriminée). */
+  readonly analyticsState = signal<AnalyticsLoadState>({ kind: 'loading' });
+
   /** Identifiant du QR code focalisé dans l'analytique ('all' = vue globale). */
   readonly selectedAnalyticsQrId = signal<string>('all');
 
-  /** Retour visuel lors d'un clic sur Exporter CSV / Télécharger PDF (aperçu figé). */
+  /** Période analytique active (synchronisée avec le back-end SQL). */
+  readonly activePeriod = signal<AnalyticsPeriod>('7j');
+
+  /** Fuseau horaire IANA du navigateur (repli Europe/Paris côté SSR). */
+  readonly userTimeZone: string = this.detectBrowserTimeZone();
+
+  /** Retour visuel lors d'un export CSV ou PDF. */
   readonly reportExportStatus = signal<string | null>(null);
 
   /** Enregistrement ou suppression en cours. */
@@ -107,46 +118,58 @@ export class AppHomeComponent {
     }));
   });
 
-  /**
-   * Instantané analytique affiché dans les 4 KPI, la courbe SVG et la rangée d'insights.
-   * Figé par défaut ; adapte le libellé/code court si l'utilisateur sélectionne un de ses QR codes.
-   */
+  /** Instantané analytique réel courant (ou zéro propre pendant le chargement / sans scan). */
   readonly activeAnalytics = computed<DashboardAnalyticsSnapshot>(() => {
-    const selectedId = this.selectedAnalyticsQrId();
-    const state = this.listState();
-    if (selectedId === 'all' || state.kind !== 'ready') {
-      const count = state.kind === 'ready' ? state.page.totalItems : 0;
-      const badge = count > 0 ? `${count} QR ACTIF${count > 1 ? 'S' : ''}` : STATIC_DASHBOARD_ANALYTICS_DEFAULT.badge;
-      return {
-        ...STATIC_DASHBOARD_ANALYTICS_DEFAULT,
-        badge,
-      };
+    const state = this.analyticsState();
+    if (state.kind === 'ready') {
+      return this.analyticsApi.toSnapshot(state.raw, this.buildSnapshotMeta());
     }
-
-    const match = state.page.items.find((qr) => qr.id === selectedId);
-    if (!match) {
-      return STATIC_DASHBOARD_ANALYTICS_DEFAULT;
-    }
-
+    const meta = this.buildSnapshotMeta();
     return {
-      ...STATIC_DASHBOARD_ANALYTICS_DEFAULT,
-      id: match.id,
-      badge: `/r/${match.shortCode}`,
-      subtitle: `${match.label} · Lien court immuable /r/${match.shortCode} (aperçu statistique figé)`,
+      ...EMPTY_DASHBOARD_ANALYTICS,
+      id: meta.id,
+      badge: meta.badge,
+      subtitle: meta.subtitle,
       sponsorReport: {
-        ...STATIC_DASHBOARD_ANALYTICS_DEFAULT.sponsorReport,
-        title: match.label,
-        trackingCode: match.shortCode,
+        ...EMPTY_DASHBOARD_ANALYTICS.sponsorReport,
+        title: meta.reportTitle,
+        trackingCode: meta.trackingCode,
       },
     };
   });
 
+  /** Statistiques 7 jours par QR code pour les colonnes dynamiques de la table. */
+  readonly qrStatsMap = computed<Readonly<Record<string, QrScanSummary>>>(() => {
+    const state = this.analyticsState();
+    return state.kind === 'ready' ? state.qrStats : {};
+  });
+
+  /** Libellé dynamique de la carte KPI 1 selon la période choisie. */
+  readonly periodKpiSuffix = computed<string>(() => {
+    const p = this.activePeriod();
+    switch (p) {
+      case '7j':
+        return '(7 j)';
+      case '30j':
+        return '(30 j)';
+      case 'all':
+        return '(tout)';
+      default: {
+        const exhaustive: never = p;
+        throw new Error(`Période inconnue : ${String(exhaustive)}`);
+      }
+    }
+  });
+
   private currentPage = 0;
+  /** Compteur monotone pour ignorer toute réponse réseau obsolète (anti-race-condition). */
+  private analyticsRequestSeq = 0;
 
   constructor() {
     effect(() => {
       if (this.auth.user()) {
         void this.loadPage(0);
+        void this.loadAnalytics();
       }
     });
   }
@@ -172,12 +195,101 @@ export class AppHomeComponent {
     if (this.viewState().kind !== 'list') {
       this.backToList();
     }
+    void this.loadAnalytics();
   }
 
-  handleReportExport(format: ReportExportFormat): void {
-    const label = format === 'pdf' ? 'Export PDF' : 'Export CSV';
-    const code = this.activeAnalytics().sponsorReport.trackingCode;
-    this.reportExportStatus.set(`${label} bientôt disponible dès l’activation du tracker (${code}).`);
+  handlePeriodChange(period: AnalyticsPeriod): void {
+    this.activePeriod.set(period);
+    this.reportExportStatus.set(null);
+    void this.loadAnalytics();
+  }
+
+  refreshDashboard(): void {
+    void this.loadPage(this.currentPage);
+    void this.loadAnalytics();
+  }
+
+  async loadAnalytics(): Promise<void> {
+    if (!this.analyticsApi.isHttpAvailable()) {
+      this.analyticsState.set({ kind: 'loading' });
+      return;
+    }
+
+    const seq = ++this.analyticsRequestSeq;
+    const qrId = this.selectedAnalyticsQrId();
+    const period = this.activePeriod();
+
+    this.analyticsState.set({ kind: 'loading' });
+    try {
+      const raw = await this.analyticsApi.getOverview(qrId, period, this.userTimeZone);
+      if (seq !== this.analyticsRequestSeq) {
+        return;
+      }
+      const snapshot = this.analyticsApi.toSnapshot(raw, this.buildSnapshotMeta());
+      const qrStats = this.analyticsApi.toQrStatsMap(raw);
+      this.analyticsState.set({ kind: 'ready', snapshot, qrStats, raw });
+    } catch (error: unknown) {
+      if (seq !== this.analyticsRequestSeq) {
+        return;
+      }
+      this.analyticsState.set({ kind: 'error', message: this.formatAnalyticsError(error) });
+    }
+  }
+
+  async handleReportExport(format: ReportExportFormat): Promise<void> {
+    if (!this.isBrowser) {
+      return;
+    }
+    const qrId = this.selectedAnalyticsQrId();
+    const period = this.activePeriod();
+
+    if (format === 'csv') {
+      this.reportExportStatus.set('Génération du CSV en cours…');
+      try {
+        const blob = await this.analyticsApi.exportCsv(qrId, period, this.userTimeZone);
+        const url = URL.createObjectURL(blob);
+        try {
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `qrcraft-analytics-${period}.csv`;
+          link.click();
+        } finally {
+          // Hygiène mémoire stricte (Principe III) : révocation immédiate du Blob.
+          URL.revokeObjectURL(url);
+        }
+        this.reportExportStatus.set('Rapport CSV téléchargé.');
+      } catch (error: unknown) {
+        this.reportExportStatus.set(this.formatAnalyticsError(error));
+      }
+      return;
+    }
+
+    this.reportExportStatus.set('Génération du PDF en cours…');
+    try {
+      const { jsPDF } = await import('jspdf');
+      const snap = this.activeAnalytics();
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+      doc.setFontSize(18);
+      doc.text('QRCraft — Rapport analytique', 20, 22);
+      doc.setFontSize(11);
+      doc.text(`${snap.sponsorReport.title} (${snap.sponsorReport.trackingCode})`, 20, 31);
+      doc.text(`${snap.sponsorReport.verificationNote} · RGPD sans IP`, 20, 38);
+
+      doc.setFontSize(13);
+      doc.text(`Scans totaux : ${snap.scansLabel} (${snap.trendLabel})`, 20, 52);
+      doc.text(`Meilleur créneau : ${snap.peakRange} — ${snap.peakNote}`, 20, 61);
+      doc.text(`Part mobile : ${snap.mobileShareLabel} (${snap.osSplitLabel})`, 20, 70);
+      doc.text(`Audience principale : ${snap.topCountryLabel} (${snap.countryBreakdownLabel})`, 20, 79);
+      doc.text(`Recommandation : ${snap.recommendationTitle}`, 20, 92);
+      doc.setFontSize(10);
+      doc.text(snap.recommendationDesc, 20, 99);
+
+      doc.save(`qrcraft-rapport-${period}.pdf`);
+      this.reportExportStatus.set('Rapport PDF téléchargé.');
+    } catch {
+      this.reportExportStatus.set('Impossible de générer le PDF pour le moment.');
+    }
   }
 
   async loadPage(page: number): Promise<void> {
@@ -247,6 +359,7 @@ export class AppHomeComponent {
 
       this.viewState.set({ kind: 'list' });
       await this.loadPage(0);
+      void this.loadAnalytics();
     } catch (error: unknown) {
       this.actionError.set(this.formatError(error));
     } finally {
@@ -278,6 +391,7 @@ export class AppHomeComponent {
       this.viewState.set({ kind: 'list' });
       this.feedbackMessage.set(`QR code « ${target.label} » supprimé.`);
       await this.loadPage(this.currentPage);
+      void this.loadAnalytics();
     } catch (error: unknown) {
       this.actionError.set(this.formatError(error));
     } finally {
@@ -300,6 +414,65 @@ export class AppHomeComponent {
     } catch {
       // Presse-papiers indisponible
     }
+  }
+
+  private buildSnapshotMeta(): SnapshotContextMeta {
+    const selectedId = this.selectedAnalyticsQrId();
+    const list = this.listState();
+    const totalCount = list.kind === 'ready' ? list.page.totalItems : 0;
+
+    if (selectedId !== 'all' && list.kind === 'ready') {
+      const match = list.page.items.find((qr) => qr.id === selectedId);
+      if (match) {
+        return {
+          id: match.id,
+          badge: `/r/${match.shortCode}`,
+          subtitle: `${match.label} · Lien court immuable /r/${match.shortCode} · Fuseau ${this.userTimeZone}`,
+          reportTitle: match.label,
+          trackingCode: match.shortCode,
+        };
+      }
+    }
+
+    const badge = totalCount > 0 ? `${totalCount} QR ACTIF${totalCount > 1 ? 'S' : ''}` : 'TEMPS RÉEL';
+    return {
+      id: 'all',
+      badge,
+      subtitle: `Vue globale en temps réel de vos QR codes · Fuseau ${this.userTimeZone}`,
+      reportTitle: totalCount > 0 ? `Vue globale · ${totalCount} QR code${totalCount > 1 ? 's' : ''}` : 'Vue globale',
+      trackingCode: 'MULTI-QR',
+    };
+  }
+
+  private detectBrowserTimeZone(): string {
+    if (!this.isBrowser) {
+      return 'Europe/Paris';
+    }
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Paris';
+    } catch {
+      return 'Europe/Paris';
+    }
+  }
+
+  private formatAnalyticsError(error: unknown): string {
+    if (error instanceof AnalyticsApiError) {
+      switch (error.code) {
+        case 'unauthorized':
+          return 'Votre session a expiré. Veuillez vous reconnecter.';
+        case 'qr_code_not_found':
+          return 'Ce QR code n’existe plus ou n’est pas accessible.';
+        case 'invalid_request':
+          return 'Paramètres analytiques invalides.';
+        case 'network':
+          return 'Impossible de charger les statistiques pour le moment.';
+        default: {
+          const exhaustive: never = error.code;
+          return `Erreur analytique inattendue (${String(exhaustive)}).`;
+        }
+      }
+    }
+    return 'Impossible de charger les statistiques pour le moment.';
   }
 
   private formatError(error: unknown): string {

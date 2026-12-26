@@ -3,6 +3,7 @@ import { DatePipe } from '@angular/common';
 
 import { SavedQrCode, SavedQrCodePage } from '../../../../core/qr-codes/saved-qr-code.model';
 import { InputMode } from '../../../../core/models/live-qr.model';
+import { QrScanSummary } from '../../models/dashboard-analytics.model';
 
 export type QrListKindFilter = 'all' | InputMode;
 
@@ -19,6 +20,7 @@ export class QrCodeListComponent {
   readonly page = input.required<SavedQrCodePage>();
   readonly copiedId = input<string | null>(null);
   readonly selectedId = input<string | null>(null);
+  readonly qrStats = input<Readonly<Record<string, QrScanSummary>>>({});
 
   readonly activeFilter = signal<QrListKindFilter>('all');
 
@@ -41,6 +43,15 @@ export class QrCodeListComponent {
 
   setFilter(filter: QrListKindFilter): void {
     this.activeFilter.set(filter);
+  }
+
+  protected scans7dFor(qrId: string): string {
+    const count = this.qrStats()[qrId]?.scans7d ?? 0;
+    return count.toLocaleString('fr-FR');
+  }
+
+  protected peakRangeFor(qrId: string): string {
+    return this.qrStats()[qrId]?.peakRange ?? '—';
   }
 
   protected kindLabel(kind: InputMode): string {

@@ -1,10 +1,6 @@
 /**
  * Contrat typé des statistiques affichées sur le tableau de bord `/app`.
- *
- * Phase actuelle : données figées (aperçu statique fidèle à la maquette Stitch).
- * Évolution prévue : un futur `DashboardAnalyticsService` alimentera ces mêmes
- * interfaces depuis l'API `/api/analytics/...` sans modifier les composants Dumb.
- * Voir `docs/dashboard-dynamic-modules.md`.
+ * Alimenté en temps réel par `DashboardAnalyticsService` (`/api/analytics/overview`).
  */
 
 export type AnalyticsCurveMode = 'hourly' | 'velocity';
@@ -59,6 +55,67 @@ export interface DashboardAnalyticsSnapshot {
   readonly velocitySeries: readonly number[];
 }
 
+export interface QrScanSummary {
+  readonly qrCodeId: string;
+  readonly scans7d: number;
+  readonly peakRange: string;
+}
+
+/** Forme JSON renvoyée par `GET /api/analytics/overview`. */
+export interface AnalyticsApiOverview {
+  readonly period: AnalyticsPeriod;
+  readonly timeZone: string;
+  readonly totalScans: number;
+  readonly previousPeriodScans: number;
+  readonly trendPercent: number | null;
+  readonly trendLabel: string;
+  readonly peakRange: string;
+  readonly peakCompact: string;
+  readonly peakNote: string;
+  readonly mobileSharePct: number;
+  readonly iosPct: number;
+  readonly androidPct: number;
+  readonly desktopPct: number;
+  readonly topCountryCode: string | null;
+  readonly topCountryPct: number;
+  readonly countryBreakdown: readonly {
+    readonly countryCode: string;
+    readonly scans: number;
+    readonly sharePct: number;
+  }[];
+  readonly timeSlots: {
+    readonly nightPct: number;
+    readonly morningPct: number;
+    readonly afternoonPct: number;
+    readonly eveningPct: number;
+  };
+  readonly recommendationTitle: string;
+  readonly recommendationDesc: string;
+  readonly hourlySeries: readonly { readonly label: string; readonly scans: number }[];
+  readonly velocitySeries: readonly { readonly label: string; readonly scans: number }[];
+  readonly qrSummaries: readonly QrScanSummary[];
+}
+
+export type AnalyticsApiErrorCode = 'unauthorized' | 'qr_code_not_found' | 'invalid_request' | 'network';
+
+export class AnalyticsApiError extends Error {
+  constructor(readonly code: AnalyticsApiErrorCode) {
+    super(code);
+    this.name = 'AnalyticsApiError';
+  }
+}
+
+/** Union discriminée de chargement des statistiques dans `/app`. */
+export type AnalyticsLoadState =
+  | { readonly kind: 'loading' }
+  | {
+      readonly kind: 'ready';
+      readonly snapshot: DashboardAnalyticsSnapshot;
+      readonly qrStats: Readonly<Record<string, QrScanSummary>>;
+      readonly raw: AnalyticsApiOverview;
+    }
+  | { readonly kind: 'error'; readonly message: string };
+
 export const HOURLY_AXIS_LABELS: readonly string[] = [
   '08 h',
   '10 h',
@@ -73,18 +130,55 @@ export const HOURLY_AXIS_LABELS: readonly string[] = [
 
 export const VELOCITY_AXIS_LABELS: readonly string[] = [
   'Sortie',
-  '+2 h (pic)',
+  '+2 h',
   '+6 h',
   '+12 h',
   '+24 h',
   '+48 h',
 ] as const;
 
-/** Jeu de données figé par défaut (vue analytique statique de la maquette). */
+/** Instantané neutre à zéro (utilisé pendant le chargement initial ou sans scan). */
+export const EMPTY_DASHBOARD_ANALYTICS: DashboardAnalyticsSnapshot = {
+  id: 'all',
+  badge: 'TEMPS RÉEL',
+  subtitle: 'Suivi analytique en temps réel de vos QR codes dynamiques',
+  scansLabel: '0',
+  trendLabel: 'Aucun scan enregistré sur la période',
+  peakRange: '—',
+  peakNote: 'En attente des premiers scans',
+  mobileShareLabel: '0 %',
+  osSplitLabel: 'iOS 0 % · Android 0 %',
+  topCountryLabel: 'Aucune donnée',
+  countryBreakdownLabel: 'Géolocalisation RGPD sans IP',
+  timeSlots: {
+    nightPct: '0 %',
+    morningPct: '0 %',
+    afternoonPct: '0 %',
+    eveningPct: '0 %',
+  },
+  devices: {
+    iosPct: 0,
+    androidPct: 0,
+    desktopPct: 0,
+  },
+  recommendationTitle: 'Partagez ou scannez un lien court /r/…',
+  recommendationDesc: 'Dès les premiers scans, QRCraft calculera votre créneau optimal en direct.',
+  sponsorReport: {
+    title: 'Rapport de performance · Vue globale',
+    clicksLabel: '0',
+    peakCompact: '—',
+    trackingCode: 'MULTI-QR',
+    verificationNote: 'Bilan vérifié en temps réel',
+  },
+  hourlySeries: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  velocitySeries: [0, 0, 0, 0, 0, 0],
+};
+
+/** Jeu de fixture de test unitaire pour les composants Dumb de présentation. */
 export const STATIC_DASHBOARD_ANALYTICS_DEFAULT: DashboardAnalyticsSnapshot = {
   id: 'all',
   badge: 'APERÇU',
-  subtitle: 'Suivi analytique de vos QR codes dynamiques · Aperçu statique en attendant le tracker',
+  subtitle: 'Fixture de test des composants analytiques',
   scansLabel: '3 418',
   trendLabel: '+24 % vs semaine préc.',
   peakRange: '20 h – 22 h',
@@ -111,7 +205,7 @@ export const STATIC_DASHBOARD_ANALYTICS_DEFAULT: DashboardAnalyticsSnapshot = {
     clicksLabel: '3 418',
     peakCompact: '20h – 22h',
     trackingCode: 'QRCRAFT',
-    verificationNote: 'Aperçu figé sur les 7 derniers jours',
+    verificationNote: 'Bilan vérifié sur les 7 derniers jours',
   },
   hourlySeries: [70, 140, 260, 210, 330, 540, 1040, 620, 208],
   velocitySeries: [110, 1040, 610, 380, 220, 95],

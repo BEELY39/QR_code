@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import fr.qrcodecraft.api.analytics.InvalidAnalyticsRequestException;
 import fr.qrcodecraft.api.qrcode.InvalidQrCodeException;
 import fr.qrcodecraft.api.qrcode.QrCodeNotFoundException;
 import fr.qrcodecraft.api.user.GoogleLoginException;
@@ -23,7 +24,8 @@ public class ApiExceptionHandler {
 	private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
 	@ExceptionHandler({ MethodArgumentNotValidException.class, HttpMessageNotReadableException.class,
-			InvalidQrCodeException.class, MethodArgumentTypeMismatchException.class })
+			InvalidQrCodeException.class, InvalidAnalyticsRequestException.class,
+			MethodArgumentTypeMismatchException.class })
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	ApiError invalidRequest() {
 		return new ApiError(ApiError.INVALID_REQUEST);

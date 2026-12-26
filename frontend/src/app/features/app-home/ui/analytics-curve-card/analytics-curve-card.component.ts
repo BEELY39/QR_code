@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
 import {
   AnalyticsCurveMode,
@@ -18,7 +18,7 @@ import {
  * Carte interactive « Courbe des scans » avec courbe Bézier SVG lissée,
  * bascule Par heure / Après publication, période 7 j / 30 j / Tout,
  * 4 pastilles de moments de la journée et infobulle au survol.
- * Dumb component (alimenté par un `DashboardAnalyticsSnapshot` figé ou API).
+ * Dumb component (alimenté en temps réel par l'API ou par une fixture en test).
  */
 @Component({
   selector: 'app-analytics-curve-card',
@@ -27,6 +27,10 @@ import {
 })
 export class AnalyticsCurveCardComponent {
   readonly snapshot = input.required<DashboardAnalyticsSnapshot>();
+  /** Lorsque vrai, les séries proviennent déjà de l'API pour la période sélectionnée (aucune mise à l'échelle factice). */
+  readonly liveData = input<boolean>(false);
+
+  readonly periodChange = output<AnalyticsPeriod>();
 
   readonly mode = signal<AnalyticsCurveMode>('hourly');
   readonly period = signal<AnalyticsPeriod>('7j');
@@ -36,14 +40,14 @@ export class AnalyticsCurveCardComponent {
     const snap = this.snapshot();
     const rawValues = this.mode() === 'hourly' ? snap.hourlySeries : snap.velocitySeries;
     const labels = this.mode() === 'hourly' ? HOURLY_AXIS_LABELS : VELOCITY_AXIS_LABELS;
-    const scaled = scaleSeriesForPeriod(rawValues, this.period());
-    return computeAnalyticsCurve(scaled, labels);
+    const values = this.liveData() ? rawValues : scaleSeriesForPeriod(rawValues, this.period());
+    return computeAnalyticsCurve(values, labels);
   });
 
   readonly subtitle = computed<string>(() => {
     const peak = this.geometry().peak;
-    if (!peak) {
-      return 'Survolez la courbe pour voir le détail';
+    if (!peak || peak.value <= 0) {
+      return 'Aucun scan enregistré sur cette période — survolez les points dès les premiers scans.';
     }
     return `Survolez la courbe pour voir le détail · Pic à ${peak.label} (${peak.value.toLocaleString('fr-FR')} scans)`;
   });
@@ -72,6 +76,7 @@ export class AnalyticsCurveCardComponent {
   setPeriod(nextPeriod: AnalyticsPeriod): void {
     this.period.set(nextPeriod);
     this.hoveredPoint.set(null);
+    this.periodChange.emit(nextPeriod);
   }
 
   onPointEnter(point: CurvePoint): void {
