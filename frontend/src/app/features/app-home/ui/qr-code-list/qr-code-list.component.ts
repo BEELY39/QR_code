@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 
 import { SavedQrCode, SavedQrCodePage } from '../../../../core/qr-codes/saved-qr-code.model';
 import { InputMode } from '../../../../core/models/live-qr.model';
+
+export type QrListKindFilter = 'all' | InputMode;
 
 /**
  * Liste paginée des QR codes enregistrés (Dumb component — aucune injection de service métier).
@@ -16,13 +18,30 @@ import { InputMode } from '../../../../core/models/live-qr.model';
 export class QrCodeListComponent {
   readonly page = input.required<SavedQrCodePage>();
   readonly copiedId = input<string | null>(null);
+  readonly selectedId = input<string | null>(null);
+
+  readonly activeFilter = signal<QrListKindFilter>('all');
+
+  readonly filteredItems = computed<readonly SavedQrCode[]>(() => {
+    const filter = this.activeFilter();
+    const items = this.page().items;
+    if (filter === 'all') {
+      return items;
+    }
+    return items.filter((item) => item.kind === filter);
+  });
 
   readonly createClick = output<void>();
+  readonly selectRowClick = output<SavedQrCode>();
   readonly viewClick = output<SavedQrCode>();
   readonly editClick = output<SavedQrCode>();
   readonly deleteClick = output<SavedQrCode>();
   readonly copyShortUrlClick = output<SavedQrCode>();
   readonly pageChange = output<number>();
+
+  setFilter(filter: QrListKindFilter): void {
+    this.activeFilter.set(filter);
+  }
 
   protected kindLabel(kind: InputMode): string {
     switch (kind) {

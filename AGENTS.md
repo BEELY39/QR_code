@@ -129,6 +129,35 @@ un nouveau sprint ou d'initialiser une nouvelle spécification. La boucle compl�
 Dans `tasks.md`, les tâches de génération et de test d'une story précèdent toujours ses tâches
 d'implémentation, et chaque story se clôt par build puis tests.
 
+### Règles strictes — Redirection, Tracking & Analytics (Sprints 016–017)
+
+Plan détaillé, justification et checklist complète dans [`docs/tracking-architecture-guardrails.md`](docs/tracking-architecture-guardrails.md).
+
+1. **Redirection HTTP (`GET /r/{shortCode}`)** :
+   - Toujours retourner `302 Found` (jamais `301`).
+   - Valider que l'URL de destination commence par `http://` ou `https://` (anti-Open Redirect / `javascript:`).
+   - Le cache Caffeine `redirect-rules` ne doit stocker qu'un `record` léger (`qrCodeId`, `shortCode`, `kind`, `targetUrl`) — interdiction de cacher une entité JPA.
+   - Invalider l'entrée du cache `redirect-rules` à chaque `PUT` ou `DELETE` dans `QrCodeService` (clé = `shortCode`).
+
+2. **Asynchrone & Protection de HikariCP (max 5 connexions)** :
+   - Ne jamais passer `HttpServletRequest` à une méthode `@Async`. Extraire un `record` immuable (`qrCodeId`, `remoteAddr`, `userAgent`, `acceptLanguage`, `scannedAt`) avant de déléguer.
+   - Utiliser un exécuteur dédié strictement borné (`maxPoolSize <= 2`, file bornée ex. `500`, `DiscardPolicy`) ou un buffer borné vidé par `JdbcTemplate.batchUpdate()`.
+   - Ne jamais englober le parsing Yauaa/MaxMind dans une annotation `@Transactional`.
+
+3. **RGPD & Qualité des données** :
+   - Ne jamais persister ni journaliser l'adresse IP client.
+   - Ignorer les requêtes `HEAD` et ne pas enregistrer les scans identifiés comme bots par `ScanContextService`.
+   - Pas de relation JPA `@ManyToOne` sur `Scan` : stocker uniquement `qr_code_id` (`UUID`) avec clé étrangère SQL `ON DELETE CASCADE`.
+   - Horodatages stockés exclusivement en `java.time.Instant` (`TIMESTAMPTZ` UTC). Index composite obligatoire sur `(qr_code_id, scanned_at DESC)`.
+
+4. **Statistiques & Performance (Sprint 017)** :
+   - Interdiction absolue d'utiliser `findAll()` ou des `.stream()` Java sur la table `scans`.
+   - Toutes les agrégations (horaires, jours, pays, villes, OS, appareils) doivent être exécutées en SQL (`GROUP BY`, `DATE_TRUNC`, `AT TIME ZONE :tz` avec `ZoneId.of(tz)` validé côté Java, `Europe/Paris` par défaut) et projetées directement dans des Java `record` (DTO).
+
+5. **Mémoire & Conteneur** :
+   - Garder le cache interne de Yauaa borné (`<= 1 000` entrées dans `DeviceResolver.java`) et `Reader` (MaxMind/DB-IP) en `@Component` Singleton (`GeoIpResolver.java`).
+   - Conserver `-XX:MaxRAMPercentage=75.0` dans le `Dockerfile` et valider l'empreinte réelle via `docker stats` dès la fin du Sprint 016 (arbitrage 512 Mo vs 768 Mo).
+
 ## Conventions de travail
 
 - Langue : français pour les échanges, les specs, les commits et les PR.
@@ -151,15 +180,22 @@ d'implémentation, et chaque story se clôt par build puis tests.
   dans le cookie `qrcraft_session` `HttpOnly` / `SameSite=Strict` / `Path=/api`), `POST /api/auth/google`,
   `GET /api/me`, `POST /api/auth/logout`, table `users` (`V1`), `/connexion`, `/inscription`, `/app`.
   Issues #219 – #225 encore ouvertes sur GitHub (fusion sur `dev`, pas encore `main`).
-- **014 — CRUD des QR codes enregistrés** : **implémentée** sur `feat/014-qr-code-crud` (branche
-  issue de `dev`). Migration `V2__create_qr_codes.sql` (`qr_codes`, FK `users`, `jsonb` payload &
-  design, zéro image QR stockée côté serveur), double identifiant immuable **UUIDv7** (Epoch 1970) +
-  **clé courte Base62 de 8 caractères** (`/r/{shortCode}`), API REST `/api/qr-codes` (`POST`, `GET`
-  paginé, `GET/{id}`, `PUT/{id}`, `DELETE/{id}`) avec isolation stricte (`404`), et tableau de bord
-  `/app` réutilisant `SimulatorSectionComponent` (création, liste paginée, détail reconstruit côté
-  navigateur, édition sans altérer la clé courte, suppression confirmée).
-  Build et tests verts : **113 tests API**, **222 tests site**. Issues #229 – #232, epic #228, jalon
-  « 014 — CRUD des QR codes enregistrés ». **Reste** : commit, push et PR sur accord explicite de
+- **014 — CRUD des QR codes enregistrés** : **implémentée et commitée localement** sur
+  `feat/014-qr-code-crud` (branche issue de `dev`). Migration `V2__create_qr_codes.sql`, API REST
+  `/api/qr-codes` (UUIDv7 + clé courte Base62 8 car.), 113 tests API, 222 tests site. Issues
+  #229 – #232, epic #228. **Reste** : push et PR sur accord explicite de l'utilisateur.
+- **015 — Refonte visuelle organique (Stitch)** : **implémentée** sur
+  `feat/015-redesign-organique-stitch` (issue de `feat/014-qr-code-crud`). Intégration pixel-perfect
+  des 4 maquettes `modul_test/stitch_redesign_organique_qr_code_craft/` : tokens organiques Tailwind
+  v4 + polices (`Plus Jakarta Sans`, `Instrument Sans`, `Geist Mono`), `OrganicWaveComponent` (vagues
+  SVG multi-couches), `/connexion` & `/inscription` (fond organique, Google-only conservé), `/` avec
+  Studio interactif réel en 3 colonnes arrondies au-dessus de la ligne de flottaison (et responsive
+  mobile/tablette avec Pack impression repliable), et `/app` en mise en page plein cadre épurée
+  orientée analytique (`AppTopbarComponent` sans sidebar, 4 KPI, `AnalyticsCurveCardComponent` à
+  courbe Bézier SVG interactive, `AnalyticsInsightsRowComponent` Appareils + Rapport sponsor, table
+  CRUD réelle des QR codes et Studio connecté). Tous les modules analytiques actuellement figés et
+  leurs futurs services/endpoints sont inventoriés dans [`docs/dashboard-dynamic-modules.md`](docs/dashboard-dynamic-modules.md).
+  Jalon n° 5, epic #233, issues #234 – #237. **Reste** : commit, push et PR sur accord explicite de
   l'utilisateur.
 - **Suite prévue** : redirection publique `GET /r/{shortCode}` (cache Caffeine + `ScanContextService`
   + enregistrement asynchrone borné des scans), entités `Campaign`, `Scan`, `ScanDailyRollup`.

@@ -18,6 +18,7 @@ import { AuthError } from '../../../core/auth/auth-error';
 import { AuthErrorCode } from '../../../core/auth/auth.model';
 import { GOOGLE_CLIENT_ID } from '../../../core/auth/google-client-id.token';
 import { IconComponent } from '../../../shared/ui/icon/icon.component';
+import { OrganicWaveComponent } from '../../../shared/ui/organic-wave/organic-wave.component';
 
 export type LoginMode = 'signin' | 'signup';
 
@@ -39,7 +40,7 @@ const ERROR_MESSAGES: Record<AuthErrorCode, string> = {
  */
 @Component({
   selector: 'app-login-page',
-  imports: [RouterLink, GoogleSigninButtonDirective, IconComponent],
+  imports: [RouterLink, GoogleSigninButtonDirective, IconComponent, OrganicWaveComponent],
   templateUrl: './login-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

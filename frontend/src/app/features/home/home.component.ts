@@ -12,6 +12,7 @@ import { PrivacyNoteComponent } from './ui/privacy-note/privacy-note.component';
 import { FaqSectionComponent } from './ui/faq-section/faq-section.component';
 import { CtaBannerComponent } from './ui/cta-banner/cta-banner.component';
 import { FooterComponent } from './ui/footer/footer.component';
+import { OrganicWaveComponent } from '../../shared/ui/organic-wave/organic-wave.component';
 import { QrSimulatorService } from './data-access/qr-simulator.service';
 import { SeoService } from '../../core/services/seo.service';
 import { SITE_URL } from '../../core/constants/site.constant';
@@ -39,6 +40,7 @@ import { LANDING_FAQ_IDS, selectFaqItems } from '../../core/constants/faq.consta
     FaqSectionComponent,
     CtaBannerComponent,
     FooterComponent,
+    OrganicWaveComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',

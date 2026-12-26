@@ -29,6 +29,8 @@ export class SimulatorSectionComponent {
   readonly selectedPrintFormat = signal<PrintPackFormat>('chevalet-a6');
   readonly printCredit = signal<boolean>(true);
   readonly isPreparingPrint = signal<boolean>(false);
+  /** État déplié du Pack impression sur mobile/tablette (< lg) ; toujours ouvert sur desktop (lg+). */
+  readonly printPackOpen = signal<boolean>(false);
   readonly mode = input<InputMode>('url');
   readonly rawValue = input<string>('https://instagram.com/monbistro');
   readonly url = input<string>(''); // alias de rétrocompatibilité
@@ -42,6 +44,8 @@ export class SimulatorSectionComponent {
   readonly design = input.required<QrDesignOptions>();
   /** Mode embarqué dans `/app` : masque l'en-tête marketing de la landing publique. */
   readonly embedded = input<boolean>(false);
+  /** Mode intégré dans le héro obsidienne de la landing page (maquette Stitch 015). */
+  readonly heroMode = input<boolean>(false);
 
   readonly modeChange = output<InputMode>();
   readonly wifiConfigChange = output<WifiConfig>();
@@ -134,6 +138,10 @@ export class SimulatorSectionComponent {
 
   togglePrintCredit(): void {
     this.printCredit.update((v) => !v);
+  }
+
+  togglePrintPack(): void {
+    this.printPackOpen.update((v) => !v);
   }
 
   onPrintPack(): void {

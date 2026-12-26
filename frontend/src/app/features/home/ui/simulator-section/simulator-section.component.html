@@ -1,68 +1,73 @@
-<!-- STUDIO : aperçu en haut sur mobile, options derrière un bouton (FR-028) -->
+<!-- STUDIO : Mobile 1 col compacte (Pack repliable) | Tablette 2 cols (Réglages + QR) | Desktop 3 cols (Réglages | QR centré | Pack impression à droite) -->
 <section [attr.id]="embedded() ? null : 'simulateur'"
-         [ngClass]="embedded() ? 'w-full' : 'mx-auto w-full max-w-qc scroll-mt-0 px-4 py-14 dk:px-8 dk:py-28'">
+         [ngClass]="embedded() ? 'w-full' : heroMode() ? 'mx-auto w-full max-w-[1320px] px-3 pb-6 pt-1 sm:px-6 sm:pb-8 sm:pt-2' : 'mx-auto w-full max-w-[1320px] scroll-mt-0 px-3 py-10 sm:px-6 sm:py-14 dk:py-24'">
 
-  @if (!embedded()) {
-    <div class="flex max-w-[720px] flex-col gap-4">
-      <span class="text-[12px] font-semibold uppercase tracking-[0.08em] text-qc-accent dk:text-[13px]">Studio vectoriel</span>
-      <h2 class="font-qc-display text-qc-h2-m font-bold tracking-[-0.03em] dk:text-qc-h2 text-qc-text">Créez votre QR code en direct.</h2>
-      <p class="hidden text-[18px] leading-[1.6] text-qc-muted dk:block">Gratuit, sans inscription. Tout est généré dans votre navigateur.</p>
+  @if (!embedded() && !heroMode()) {
+    <div class="flex max-w-[720px] flex-col gap-3 sm:gap-4">
+      <span class="text-[12px] font-semibold uppercase tracking-[0.08em] text-light-primary dk:text-[13px]">Studio vectoriel</span>
+      <h2 class="font-qc-display text-qc-h2-m font-bold tracking-[-0.03em] text-light-on-surface dk:text-qc-h2">Créez votre QR code en direct.</h2>
+      <p class="hidden text-[18px] leading-[1.6] text-light-on-surface-variant dk:block">Gratuit, sans inscription. Tout est généré dans votre navigateur.</p>
     </div>
   }
 
-  <div [ngClass]="embedded() ? 'flex flex-col overflow-hidden rounded-qc-panel border border-qc-line bg-white dk:flex-row dk:flex-wrap' : 'mt-8 flex flex-col overflow-hidden rounded-qc-panel border border-qc-line dk:mt-12 dk:flex-row dk:flex-wrap'">
+  <div [ngClass]="embedded()
+    ? 'grid grid-cols-1 gap-3 rounded-[22px] border border-light-outline-variant bg-white p-3 text-light-on-surface shadow-sm sm:gap-4 sm:p-4 md:grid-cols-[minmax(0,1.25fr)_minmax(270px,0.9fr)] lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.95fr)_minmax(280px,0.95fr)] lg:gap-5 lg:p-5'
+    : heroMode()
+      ? 'grid grid-cols-1 gap-3 rounded-[24px] border border-light-outline-variant bg-white p-3 text-light-on-surface shadow-2xl sm:gap-4 sm:rounded-[28px] sm:p-4 md:grid-cols-[minmax(0,1.25fr)_minmax(270px,0.9fr)] lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.95fr)_minmax(280px,0.95fr)] lg:gap-5 lg:p-5'
+      : 'mt-6 grid grid-cols-1 gap-3 rounded-[24px] border border-light-outline-variant bg-white p-3 text-light-on-surface shadow-lg sm:mt-8 sm:gap-4 sm:rounded-[28px] sm:p-4 md:grid-cols-[minmax(0,1.25fr)_minmax(270px,0.9fr)] lg:grid-cols-[minmax(0,1.25fr)_minmax(280px,0.95fr)_minmax(280px,0.95fr)] lg:gap-5 lg:p-5 dk:mt-12'">
 
-    <!-- Colonne réglages -->
-    <div class="order-2 flex min-w-0 flex-col gap-6 p-5 dk:order-1 dk:flex-[999_1_520px] dk:gap-7 dk:p-9">
+    <!-- =============================================================== -->
+    <!-- COLONNE 1 (GAUCHE) : Contenu & personnalisation                 -->
+    <!-- =============================================================== -->
+    <div class="order-2 flex min-w-0 flex-col justify-center gap-4 p-1.5 sm:gap-5 sm:p-2.5 md:order-1 lg:p-3">
 
-      <!-- Type de contenu -->
-      <div class="flex flex-col gap-2.5">
-        <span class="text-[14px] font-semibold text-qc-text">Contenu</span>
-        <div class="grid grid-cols-3 gap-1.5 rounded-qc-md bg-qc-neutral-bg p-1 sm:flex sm:w-fit sm:items-center">
+      <!-- Type de contenu : 1 ligne compacte dès le mobile -->
+      <div class="flex flex-col gap-2">
+        <span class="text-[13px] font-semibold text-light-on-surface sm:text-[14px]">Contenu</span>
+        <div class="grid w-full grid-cols-3 gap-1 rounded-full border border-light-outline-variant bg-light-surface-container p-1 sm:inline-flex sm:w-fit sm:items-center">
           <button
             type="button"
             id="mode-toggle-url"
-            class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-qc-inner px-2 py-2.5 text-center text-[14px] transition-colors sm:flex-row sm:gap-2 sm:px-[18px]"
-            [ngClass]="mode() === 'url' ? 'bg-white font-semibold text-qc-text shadow-sm' : 'font-medium text-qc-muted hover:text-qc-text'"
+            class="flex cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 py-2 text-center text-[12px] transition-colors sm:gap-1.5 sm:px-4 sm:text-[13px]"
+            [ngClass]="mode() === 'url' ? 'bg-light-primary font-semibold text-white shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
             (click)="onModeSelect('url')">
-            <span class="material-symbols-outlined text-lg">link</span>
-            <span>Lien (URL)</span>
+            <span class="material-symbols-outlined text-[16px] sm:text-[18px]">link</span>
+            <span class="truncate">Lien URL</span>
           </button>
           <button
             type="button"
             id="mode-toggle-text"
-            class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-qc-inner px-2 py-2.5 text-center text-[14px] transition-colors sm:flex-row sm:gap-2 sm:px-[18px]"
-            [ngClass]="mode() === 'text' ? 'bg-white font-semibold text-qc-text shadow-sm' : 'font-medium text-qc-muted hover:text-qc-text'"
+            class="flex cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 py-2 text-center text-[12px] transition-colors sm:gap-1.5 sm:px-4 sm:text-[13px]"
+            [ngClass]="mode() === 'text' ? 'bg-light-primary font-semibold text-white shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
             (click)="onModeSelect('text')">
-            <span class="material-symbols-outlined text-lg">notes</span>
-            <span>Texte libre</span>
+            <span class="material-symbols-outlined text-[16px] sm:text-[18px]">notes</span>
+            <span class="truncate">Texte</span>
           </button>
           <button
             type="button"
             id="mode-toggle-wifi"
-            class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-qc-inner px-2 py-2.5 text-center text-[14px] transition-colors sm:flex-row sm:gap-2 sm:px-[18px]"
-            [ngClass]="mode() === 'wifi' ? 'bg-white font-semibold text-qc-text shadow-sm' : 'font-medium text-qc-muted hover:text-qc-text'"
+            class="flex cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 py-2 text-center text-[12px] transition-colors sm:gap-1.5 sm:px-4 sm:text-[13px]"
+            [ngClass]="mode() === 'wifi' ? 'bg-light-primary font-semibold text-white shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
             (click)="onModeSelect('wifi')">
-            <span class="material-symbols-outlined text-lg">wifi</span>
-            <span class="sm:hidden">Wi-Fi</span>
-            <span class="hidden sm:inline">Réseau Wi-Fi</span>
+            <span class="material-symbols-outlined text-[16px] sm:text-[18px]">wifi</span>
+            <span class="truncate">Wi-Fi</span>
           </button>
         </div>
       </div>
 
       <!-- Saisie -->
-      <div class="flex flex-col gap-2">
+      <div class="flex flex-col gap-1.5">
         @if (mode() === 'wifi') {
           <app-wifi-form
             [initialConfig]="wifiConfig()"
             (configChange)="onWifiConfigChange($event)">
           </app-wifi-form>
         } @else {
-          <label class="text-[14px] font-semibold text-qc-text" for="demo-input">
+          <label class="text-[13px] font-semibold text-light-on-surface sm:text-[14px]" for="demo-input">
             {{ mode() === 'url' ? 'URL de destination' : 'Texte brut' }}
           </label>
           <input
-            class="h-[50px] w-full rounded-qc-md border border-qc-input-line bg-white px-4 text-[16px] text-qc-text placeholder:text-qc-subtle focus:outline-2 focus:outline-offset-2 focus:outline-qc-accent"
+            class="h-[44px] w-full rounded-qc-md border border-light-outline-variant bg-light-surface-container-low px-3.5 text-[14px] text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary sm:h-[46px] sm:px-4 sm:text-[15px]"
             id="demo-input"
             [placeholder]="mode() === 'url' ? 'Ex: bistro-paris.fr ou instagram.com/hotel' : 'Ex: Bonjour !'"
             type="text"
@@ -71,77 +76,80 @@
         }
       </div>
 
-      <!-- Bouton d'ouverture des options avancées (mobile) -->
+      <!-- Bascule mobile des options de personnalisation (dès md: toujours déplié) -->
+      <input id="studio-advanced-toggle" type="checkbox" class="peer sr-only" />
       <label
         for="studio-advanced-toggle"
-        class="flex h-[50px] cursor-pointer items-center justify-between rounded-qc-md border border-qc-input-line bg-white px-4 text-[15px] font-medium dk:hidden">
-        Forme, cadre et logo
-        <span class="material-symbols-outlined text-lg">chevron_right</span>
+        class="flex h-[44px] cursor-pointer items-center justify-between rounded-qc-md border border-light-outline-variant bg-light-surface-container-low px-3.5 text-[13px] font-semibold text-light-on-surface transition-colors hover:border-light-primary/60 md:hidden">
+        <span class="inline-flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px] text-light-primary">tune</span>
+          <span>Couleurs, cadre, points et logo</span>
+        </span>
+        <span class="material-symbols-outlined text-lg text-light-on-surface-variant">expand_more</span>
       </label>
-      <input id="studio-advanced-toggle" type="checkbox" class="peer sr-only" />
 
-      <!-- Personnalisation : onglets + panneau actif -->
-      <div class="hidden flex-col gap-4 peer-checked:flex dk:flex">
-        <span class="text-[14px] font-semibold text-qc-text">Personnalisation &amp; design</span>
+      <!-- Personnalisation : barre d'onglets sur 1 ligne (scrollable sur mobile) + panneau actif -->
+      <div class="hidden flex-col gap-3 peer-checked:flex md:flex">
+        <span class="hidden text-[14px] font-semibold text-light-on-surface md:block">Personnalisation &amp; design</span>
 
-        <div class="grid grid-cols-2 gap-1.5 rounded-qc-md bg-qc-neutral-bg p-1 sm:flex sm:w-fit sm:flex-wrap sm:items-center">
+        <div class="flex flex-nowrap items-center gap-1 overflow-x-auto rounded-2xl bg-light-surface-container p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-fit sm:flex-wrap">
           <button type="button" id="tab-btn-palette"
-            class="flex cursor-pointer items-center gap-2 rounded-qc-inner px-3.5 py-2 text-[14px] transition-colors"
-            [ngClass]="activeDesignTab() === 'palette' ? 'bg-white font-semibold text-qc-text shadow-sm' : 'font-medium text-qc-muted hover:text-qc-text'"
+            class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] transition-colors sm:text-[13px]"
+            [ngClass]="activeDesignTab() === 'palette' ? 'bg-white font-semibold text-light-on-surface shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
             (click)="setActiveDesignTab('palette')">
-            <span class="material-symbols-outlined text-base">palette</span>
+            <span class="material-symbols-outlined text-[16px]">palette</span>
             <span>Palettes</span>
           </button>
           <button type="button" id="tab-btn-colors"
-            class="flex cursor-pointer items-center gap-2 rounded-qc-inner px-3.5 py-2 text-[14px] transition-colors"
-            [ngClass]="activeDesignTab() === 'colors' ? 'bg-white font-semibold text-qc-text shadow-sm' : 'font-medium text-qc-muted hover:text-qc-text'"
+            class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] transition-colors sm:text-[13px]"
+            [ngClass]="activeDesignTab() === 'colors' ? 'bg-white font-semibold text-light-on-surface shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
             (click)="setActiveDesignTab('colors')">
-            <span class="material-symbols-outlined text-base">colorize</span>
-            <span>Couleurs &amp; Dégradés</span>
+            <span class="material-symbols-outlined text-[16px]">colorize</span>
+            <span>Couleurs</span>
           </button>
           <button type="button" id="tab-btn-frame"
-            class="flex cursor-pointer items-center gap-2 rounded-qc-inner px-3.5 py-2 text-[14px] transition-colors"
-            [ngClass]="activeDesignTab() === 'frame' ? 'bg-white font-semibold text-qc-text shadow-sm' : 'font-medium text-qc-muted hover:text-qc-text'"
+            class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] transition-colors sm:text-[13px]"
+            [ngClass]="activeDesignTab() === 'frame' ? 'bg-white font-semibold text-light-on-surface shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
             (click)="setActiveDesignTab('frame')">
-            <span class="material-symbols-outlined text-base">crop_free</span>
+            <span class="material-symbols-outlined text-[16px]">crop_free</span>
             <span>Cadre</span>
           </button>
           <button type="button" id="tab-btn-style"
-            class="flex cursor-pointer items-center gap-2 rounded-qc-inner px-3.5 py-2 text-[14px] transition-colors"
-            [ngClass]="activeDesignTab() === 'style' ? 'bg-white font-semibold text-qc-text shadow-sm' : 'font-medium text-qc-muted hover:text-qc-text'"
+            class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] transition-colors sm:text-[13px]"
+            [ngClass]="activeDesignTab() === 'style' ? 'bg-white font-semibold text-light-on-surface shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
             (click)="setActiveDesignTab('style')">
-            <span class="material-symbols-outlined text-base">grain</span>
-            <span>Forme des points</span>
+            <span class="material-symbols-outlined text-[16px]">grain</span>
+            <span>Points</span>
           </button>
           <button type="button" id="tab-btn-logo"
-            class="flex cursor-pointer items-center gap-2 rounded-qc-inner px-3.5 py-2 text-[14px] transition-colors"
-            [ngClass]="activeDesignTab() === 'logo' ? 'bg-white font-semibold text-qc-text shadow-sm' : 'font-medium text-qc-muted hover:text-qc-text'"
+            class="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] transition-colors sm:text-[13px]"
+            [ngClass]="activeDesignTab() === 'logo' ? 'bg-white font-semibold text-light-on-surface shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
             (click)="setActiveDesignTab('logo')">
-            <span class="material-symbols-outlined text-base">image</span>
+            <span class="material-symbols-outlined text-[16px]">image</span>
             <span>Logo</span>
           </button>
         </div>
 
-        <div class="rounded-qc-card border border-qc-line bg-qc-surface p-4">
+        <div class="rounded-2xl border border-light-outline-variant/80 bg-light-surface-container-low p-3 sm:p-3.5">
           @switch (activeDesignTab()) {
             @case ('palette') {
-              <div class="flex flex-col gap-3">
-                <span class="text-[14px] font-semibold text-qc-text">Choisissez votre harmonie de couleurs</span>
-                <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div class="flex flex-col gap-2">
+                <span class="text-[12px] font-semibold text-light-on-surface sm:text-[13px]">Harmonie de couleurs</span>
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-2">
                   @for (palette of palettes(); track palette.id) {
                     <button
                       type="button"
-                      class="flex cursor-pointer flex-col gap-2 rounded-qc-card bg-white p-3 text-left transition-colors"
-                      [ngClass]="selectedPalette().id === palette.id ? 'ring-2 ring-qc-accent' : 'ring-1 ring-qc-input-line hover:ring-qc-subtle'"
+                      class="flex cursor-pointer flex-col gap-1.5 rounded-xl bg-white p-2 text-left transition-colors sm:p-2.5"
+                      [ngClass]="selectedPalette().id === palette.id ? 'ring-2 ring-light-primary' : 'ring-1 ring-light-outline-variant hover:ring-light-primary/60'"
                       (click)="onPaletteClick(palette.id)">
                       <div
-                        class="h-6 w-full rounded-[8px]"
+                        class="h-4 w-full rounded-[6px] sm:h-5"
                         [style.background]="'linear-gradient(to right, ' + palette.previewGradient.start + ', ' + (palette.previewGradient.mid || palette.previewGradient.end) + ')'">
                       </div>
-                      <div class="flex items-center justify-between">
-                        <span class="text-[14px] font-semibold text-qc-text">{{ palette.name }}</span>
+                      <div class="flex items-center justify-between gap-1">
+                        <span class="truncate text-[12px] font-semibold text-light-on-surface sm:text-[13px]">{{ palette.name }}</span>
                         @if (selectedPalette().id === palette.id) {
-                          <span class="material-symbols-outlined text-base text-qc-accent">check_circle</span>
+                          <span class="material-symbols-outlined shrink-0 text-[15px] text-light-primary">check_circle</span>
                         }
                       </div>
                     </button>
@@ -176,27 +184,23 @@
           }
         </div>
       </div>
-
-      <!-- Action principale -->
-      <div class="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          id="download-svg-btn"
-          class="inline-flex h-13 w-full cursor-pointer items-center justify-center gap-2.5 rounded-qc-md bg-qc-accent px-6 text-[16px] font-semibold text-white transition-colors hover:bg-qc-accent-hover sm:w-auto"
-          (click)="onDownload()">
-          <span class="material-symbols-outlined text-lg">download</span>
-          <span>Télécharger le QR Code (SVG)</span>
-        </button>
-      </div>
     </div>
 
-    <!-- Colonne aperçu : en premier sur mobile -->
-    <div class="order-1 flex min-h-[460px] flex-[1_1_380px] flex-col items-center justify-center gap-5 bg-qc-qr-canvas p-6 dk:order-2 dk:p-9">
+    <!-- =============================================================== -->
+    <!-- COLONNE 2 (MILIEU) : QR code généré centré + Export SVG / PNG   -->
+    <!-- =============================================================== -->
+    <div class="order-1 flex flex-col items-center justify-center gap-3.5 rounded-[20px] border border-light-outline-variant/45 bg-light-surface-container-low p-4 sm:gap-4 sm:rounded-[24px] sm:p-6 md:order-2">
+      <div class="flex w-full max-w-[260px] items-center justify-between">
+        <span class="text-[12px] font-medium text-light-on-surface-variant">Aperçu vectoriel</span>
+        <span class="rounded-full border border-light-outline-variant bg-white px-2.5 py-0.5 font-qc-mono text-[11px] font-semibold text-light-primary">
+          {{ selectedFormat() === 'svg' ? 'SVG · HD' : 'PNG · 300 DPI' }}
+        </span>
+      </div>
 
       @if (isGenerating()) {
-        <div class="flex flex-col items-center justify-center gap-3 py-16">
-          <div class="h-10 w-10 animate-spin rounded-full border-4 border-qc-accent border-t-transparent"></div>
-          <span class="text-[14px] font-medium text-qc-muted">Génération vectorielle en cours...</span>
+        <div class="flex h-[180px] flex-col items-center justify-center gap-3 sm:h-[220px]">
+          <div class="h-9 w-9 animate-spin rounded-full border-4 border-light-primary border-t-transparent"></div>
+          <span class="text-[13px] font-medium text-light-on-surface-variant">Génération vectorielle…</span>
         </div>
       } @else if (safeQrSvgMarkup()) {
 
@@ -207,18 +211,18 @@
             @case ('simple-bottom') {
               <div
                 data-testid="frame-simple-bottom"
-                class="flex flex-col overflow-hidden rounded-qc-panel border-4 bg-white shadow-qc-card transition-all"
+                class="flex flex-col overflow-hidden rounded-[20px] border-4 bg-white shadow-qc-card transition-all sm:rounded-[22px]"
                 [style.border-color]="design().frame.frameColor">
-                <div class="flex items-center justify-center bg-white p-5 sm:p-6">
+                <div class="flex items-center justify-center bg-white p-3 sm:p-4">
                   <div
                     id="live-qr-svg-container"
-                    class="flex h-[230px] w-[230px] items-center justify-center sm:h-[260px] sm:w-[260px] [&>svg]:h-full [&>svg]:max-h-full [&>svg]:w-full [&>svg]:max-w-full"
+                    class="flex h-[156px] w-[156px] items-center justify-center sm:h-[188px] sm:w-[188px] lg:h-[200px] lg:w-[200px] [&>svg]:h-full [&>svg]:max-h-full [&>svg]:w-full [&>svg]:max-w-full"
                     [innerHTML]="safeQrSvgMarkup()">
                   </div>
                 </div>
                 @if (design().frame.text) {
                   <div
-                    class="w-full truncate px-6 py-3.5 text-center text-[20px] font-bold uppercase tracking-[0.12em] transition-colors sm:text-[24px]"
+                    class="w-full truncate px-3 py-2 text-center text-[14px] font-bold uppercase tracking-[0.12em] transition-colors sm:px-4 sm:py-2.5 sm:text-[16px]"
                     [style.background-color]="design().frame.frameColor"
                     [style.color]="design().frame.textColor"
                     [style.font-family]="design().frame.font">
@@ -229,28 +233,28 @@
             }
 
             @case ('badge-bottom') {
-              <div data-testid="frame-badge-bottom" class="flex flex-col items-center gap-2.5 transition-all">
+              <div data-testid="frame-badge-bottom" class="flex flex-col items-center gap-2 transition-all">
                 <div
-                  class="flex items-center justify-center rounded-qc-panel border-4 bg-white p-4 shadow-qc-card transition-all sm:p-5"
+                  class="flex items-center justify-center rounded-[20px] border-4 bg-white p-3 shadow-qc-card transition-all sm:rounded-[22px] sm:p-4"
                   [style.border-color]="design().frame.frameColor">
                   <div
                     id="live-qr-svg-container"
-                    class="flex h-[230px] w-[230px] items-center justify-center sm:h-[260px] sm:w-[260px] [&>svg]:h-full [&>svg]:max-h-full [&>svg]:w-full [&>svg]:max-w-full"
+                    class="flex h-[156px] w-[156px] items-center justify-center sm:h-[188px] sm:w-[188px] lg:h-[200px] lg:w-[200px] [&>svg]:h-full [&>svg]:max-h-full [&>svg]:w-full [&>svg]:max-w-full"
                     [innerHTML]="safeQrSvgMarkup()">
                   </div>
                 </div>
                 @if (design().frame.text) {
-                  <div class="relative flex flex-col items-center -mt-1">
+                  <div class="relative -mt-1 flex flex-col items-center">
                     <div
-                      class="h-0 w-0 border-x-[10px] border-x-transparent border-b-[10px] transition-colors"
+                      class="h-0 w-0 border-x-[9px] border-b-[9px] border-x-transparent transition-colors"
                       [style.border-bottom-color]="design().frame.frameColor">
                     </div>
                     <div
-                      class="-mt-0.5 rounded-qc-pill px-7 py-2 text-center shadow-qc-card transition-colors"
+                      class="-mt-0.5 rounded-full px-4 py-1 text-center shadow-qc-card transition-colors sm:px-5 sm:py-1.5"
                       [style.background-color]="design().frame.frameColor"
                       [style.color]="design().frame.textColor"
                       [style.font-family]="design().frame.font">
-                      <span class="block truncate text-[16px] font-extrabold uppercase tracking-wider sm:text-[18px]">{{ design().frame.text }}</span>
+                      <span class="block truncate text-[13px] font-extrabold uppercase tracking-wider sm:text-[14px]">{{ design().frame.text }}</span>
                     </div>
                   </div>
                 }
@@ -260,11 +264,11 @@
             @case ('rounded-border') {
               <div
                 data-testid="frame-rounded-border"
-                class="rounded-qc-panel border-4 bg-white p-5 shadow-qc-card transition-all sm:p-6"
+                class="rounded-[20px] border-4 bg-white p-3 shadow-qc-card transition-all sm:rounded-[22px] sm:p-4"
                 [style.border-color]="design().frame.frameColor">
                 <div
                   id="live-qr-svg-container"
-                  class="flex h-[230px] w-[230px] items-center justify-center sm:h-[260px] sm:w-[260px] [&>svg]:h-full [&>svg]:max-h-full [&>svg]:w-full [&>svg]:max-w-full"
+                  class="flex h-[156px] w-[156px] items-center justify-center sm:h-[188px] sm:w-[188px] lg:h-[200px] lg:w-[200px] [&>svg]:h-full [&>svg]:max-h-full [&>svg]:w-full [&>svg]:max-w-full"
                   [innerHTML]="safeQrSvgMarkup()">
                 </div>
               </div>
@@ -273,10 +277,10 @@
             @case ('none') {
               <div
                 data-testid="frame-none"
-                class="flex items-center justify-center rounded-qc-card border border-qc-line bg-white p-4 shadow-qc-card">
+                class="flex items-center justify-center rounded-2xl border border-light-outline-variant bg-white p-3 shadow-qc-card sm:p-4">
                 <div
                   id="live-qr-svg-container"
-                  class="flex h-[230px] w-[230px] items-center justify-center sm:h-[260px] sm:w-[260px] [&>svg]:h-full [&>svg]:max-h-full [&>svg]:w-full [&>svg]:max-w-full"
+                  class="flex h-[156px] w-[156px] items-center justify-center sm:h-[188px] sm:w-[188px] lg:h-[200px] lg:w-[200px] [&>svg]:h-full [&>svg]:max-h-full [&>svg]:w-full [&>svg]:max-w-full"
                   [innerHTML]="safeQrSvgMarkup()">
                 </div>
               </div>
@@ -284,119 +288,131 @@
           }
         </div>
       } @else {
-        <div class="flex h-full w-full flex-col items-center justify-center gap-2 py-16 text-qc-muted">
-          <span class="material-symbols-outlined animate-pulse text-5xl text-qc-accent">qr_code_2</span>
-          <span class="text-[14px] font-medium">Générez un QR code pour prévisualiser</span>
+        <div class="flex h-[180px] w-full flex-col items-center justify-center gap-2 text-light-on-surface-variant sm:h-[220px]">
+          <span class="material-symbols-outlined animate-pulse text-5xl text-light-primary">qr_code_2</span>
+          <span class="text-[13px] font-medium">Générez un QR code pour prévisualiser</span>
         </div>
       }
 
-      <!-- Format d'export -->
-      <div class="flex w-full max-w-[340px] flex-col gap-3">
-        <div class="flex flex-col gap-1.5">
-          <label class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-qc-muted">
-            <span>Format d'export</span>
-            <span class="text-[10px] lowercase text-qc-accent">{{ selectedFormat() === 'svg' ? 'qualité infinie' : '300 DPI' }}</span>
-          </label>
-          <div class="grid grid-cols-2 gap-1 rounded-qc-md bg-qc-neutral-bg p-1">
+      <!-- Sélecteur SVG / PNG + Bouton Télécharger -->
+      <div class="flex w-full max-w-[260px] flex-col gap-2">
+        <div class="grid grid-cols-2 gap-1 rounded-full border border-light-outline-variant bg-white p-1">
+          <button
+            type="button"
+            id="format-select-svg"
+            (click)="setFormat('svg')"
+            class="flex cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-semibold transition-all"
+            [ngClass]="selectedFormat() === 'svg' ? 'bg-light-primary text-white shadow-sm' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+            <span class="material-symbols-outlined text-[15px]">draw</span>
+            <span>SVG</span>
+          </button>
+          <button
+            type="button"
+            id="format-select-png"
+            (click)="setFormat('png')"
+            class="flex cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 py-1.5 text-[12px] font-semibold transition-all"
+            [ngClass]="selectedFormat() === 'png' ? 'bg-light-primary text-white shadow-sm' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+            <span class="material-symbols-outlined text-[15px]">image</span>
+            <span>PNG HD</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          id="download-svg-btn"
+          class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-light-primary px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:bg-brand-violet sm:py-3"
+          (click)="onDownload()">
+          <span class="material-symbols-outlined text-[18px]">download</span>
+          <span>Télécharger en {{ selectedFormat() === 'svg' ? 'SVG' : 'PNG' }}</span>
+        </button>
+
+        <div class="hidden items-center justify-center gap-2.5 text-[11px] sm:flex">
+          <button type="button" (click)="setFormat('svg'); onDownload()" class="cursor-pointer font-semibold text-light-primary hover:underline">
+            Export SVG
+          </button>
+          <span class="text-light-outline-variant">•</span>
+          <button type="button" id="download-png-btn" (click)="setFormat('png'); onDownload()" class="cursor-pointer font-medium text-light-on-surface-variant hover:text-light-on-surface hover:underline">
+            Export PNG
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- COLONNE 3 (DROITE desktop / Accordéon compact sous lg)          -->
+    <!-- =============================================================== -->
+    <div class="order-3 flex flex-col items-stretch justify-center md:col-span-2 lg:col-span-1">
+      <div id="print-pack" class="flex w-full flex-col rounded-[20px] border border-light-outline-variant/55 bg-light-surface-container-low/65 p-3.5 sm:rounded-[24px] sm:p-4 lg:h-full lg:justify-center lg:p-5">
+
+        <!-- En-tête accordéon cliquable (mobile & tablette uniquement) -->
+        <button
+          type="button"
+          id="print-pack-toggle"
+          (click)="togglePrintPack()"
+          [attr.aria-expanded]="printPackOpen()"
+          class="flex w-full cursor-pointer items-center gap-2 text-left lg:hidden">
+          <span class="material-symbols-outlined text-[18px] text-light-primary">print</span>
+          <span class="text-[12px] font-bold uppercase tracking-wider text-light-on-surface">Pack impression</span>
+          <span class="rounded-full bg-tint-mint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-light-secondary">PDF gratuit</span>
+          <span class="ml-auto material-symbols-outlined text-[20px] text-light-on-surface-variant transition-transform duration-200"
+                [class.rotate-180]="printPackOpen()">expand_more</span>
+        </button>
+
+        <!-- En-tête statique (desktop 3 colonnes uniquement) -->
+        <div class="mb-1 hidden items-center gap-2 lg:flex">
+          <span class="material-symbols-outlined text-[18px] text-light-primary">print</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-light-on-surface">Pack impression</span>
+          <span class="ml-auto rounded-full bg-tint-mint px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-light-secondary">PDF gratuit</span>
+        </div>
+
+        <!-- Corps du Pack impression (replié par défaut < lg, toujours visible >= lg) -->
+        <div class="mt-3 flex-col lg:mt-0" [ngClass]="printPackOpen() ? 'flex' : 'hidden lg:flex'">
+          <p class="m-0 mb-3 text-[11px] leading-snug text-light-on-surface-variant">
+            Un imprimé prêt à poser, marges de scan respectées.
+          </p>
+
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-1">
+            @for (pf of printFormats; track pf.value) {
+              <button
+                type="button"
+                [id]="'print-format-' + pf.value"
+                (click)="selectPrintFormat(pf.value)"
+                class="flex cursor-pointer items-start gap-2 rounded-2xl border p-2.5 text-left transition-all"
+                [ngClass]="selectedPrintFormat() === pf.value ? 'border-light-primary bg-white shadow-xs ring-1 ring-light-primary/20' : 'border-light-outline-variant/40 bg-white/75 hover:bg-white'">
+                <span class="material-symbols-outlined mt-0.5 text-[18px]"
+                      [ngClass]="selectedPrintFormat() === pf.value ? 'text-light-primary' : 'text-light-on-surface-variant'">{{ pf.iconName }}</span>
+                <span class="flex min-w-0 flex-col">
+                  <span class="text-[12px] font-bold text-light-on-surface">{{ pf.label }}</span>
+                  <span class="text-[10.5px] leading-snug text-light-on-surface-variant">{{ pf.description }}</span>
+                </span>
+              </button>
+            }
+          </div>
+
+          <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-stretch">
+            <label class="flex cursor-pointer items-center gap-2">
+              <input
+                id="print-credit-toggle"
+                type="checkbox"
+                [checked]="printCredit()"
+                (change)="togglePrintCredit()"
+                class="h-3.5 w-3.5 cursor-pointer accent-light-primary" />
+              <span class="text-[11px] text-light-on-surface-variant">Mention « Créé avec QRCraft »</span>
+            </label>
+
             <button
               type="button"
-              id="format-select-svg"
-              (click)="setFormat('svg')"
-              class="flex items-center justify-center gap-1.5 rounded-qc-inner px-3 py-2 text-[12px] font-semibold transition-all"
-              [class.bg-white]="selectedFormat() === 'svg'"
-              [class.text-qc-accent]="selectedFormat() === 'svg'"
-              [class.shadow-sm]="selectedFormat() === 'svg'"
-              [class.text-qc-muted]="selectedFormat() !== 'svg'">
-              <span class="material-symbols-outlined text-base">draw</span>
-              <span>SVG (Vectoriel)</span>
-            </button>
-            <button
-              type="button"
-              id="format-select-png"
-              (click)="setFormat('png')"
-              class="flex items-center justify-center gap-1.5 rounded-qc-inner px-3 py-2 text-[12px] font-semibold transition-all"
-              [class.bg-white]="selectedFormat() === 'png'"
-              [class.text-qc-accent]="selectedFormat() === 'png'"
-              [class.shadow-sm]="selectedFormat() === 'png'"
-              [class.text-qc-muted]="selectedFormat() !== 'png'">
-              <span class="material-symbols-outlined text-base">image</span>
-              <span>PNG (Image HD)</span>
+              id="print-pack-btn"
+              (click)="onPrintPack()"
+              [disabled]="isPreparingPrint()"
+              class="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-light-outline-variant bg-white px-4 py-2.5 text-[13px] font-semibold text-light-on-surface transition-colors hover:border-light-primary hover:bg-light-primary hover:text-white disabled:cursor-wait disabled:opacity-60 sm:w-auto lg:w-full">
+              <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+              <span>{{ isPreparingPrint() ? 'Préparation…' : 'Télécharger le PDF' }}</span>
             </button>
           </div>
         </div>
-
-        <button
-          type="button"
-          id="download-btn"
-          class="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-qc-md bg-qc-ink px-6 py-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-qc-ink-2"
-          (click)="onDownload()">
-          <span class="material-symbols-outlined text-xl">download</span>
-          <span>Télécharger en {{ selectedFormat() === 'svg' ? 'SVG (Vectoriel)' : 'PNG (Haute Définition)' }}</span>
-        </button>
-
-        <div class="flex items-center justify-center gap-3 text-[11px]">
-          <button type="button" (click)="setFormat('svg'); onDownload()" class="inline-flex cursor-pointer items-center gap-1 font-medium text-qc-accent hover:underline">
-            <span class="material-symbols-outlined text-xs">download</span>
-            Export direct SVG
-          </button>
-          <span class="text-qc-input-line">•</span>
-          <button type="button" id="download-png-btn" (click)="setFormat('png'); onDownload()" class="inline-flex cursor-pointer items-center gap-1 font-medium text-qc-muted hover:text-qc-text hover:underline">
-            <span class="material-symbols-outlined text-xs">download</span>
-            Export direct PNG
-          </button>
-        </div>
-      </div>
-
-      <!-- Pack impression -->
-      <div id="print-pack" class="w-full max-w-[340px] rounded-qc-card border border-qc-line bg-white p-4">
-        <div class="mb-1 flex items-center gap-2">
-          <span class="material-symbols-outlined text-lg text-qc-accent">print</span>
-          <span class="text-[11px] font-bold uppercase tracking-wider text-qc-text">Pack impression</span>
-          <span class="ml-auto text-[10px] font-semibold uppercase tracking-wide text-qc-success">PDF gratuit</span>
-        </div>
-        <p class="mb-3 text-[11px] leading-snug text-qc-muted">Un imprimé prêt à poser, marges de scan respectées.</p>
-
-        <div class="flex flex-col gap-1.5">
-          @for (pf of printFormats; track pf.value) {
-            <button
-              type="button"
-              [id]="'print-format-' + pf.value"
-              (click)="selectPrintFormat(pf.value)"
-              class="flex cursor-pointer items-start gap-2.5 rounded-qc-md border p-2.5 text-left transition-all"
-              [class.bg-qc-surface]="selectedPrintFormat() === pf.value"
-              [class.border-qc-accent]="selectedPrintFormat() === pf.value"
-              [class.border-transparent]="selectedPrintFormat() !== pf.value">
-              <span class="material-symbols-outlined mt-0.5 text-lg"
-                    [class.text-qc-accent]="selectedPrintFormat() === pf.value"
-                    [class.text-qc-muted]="selectedPrintFormat() !== pf.value">{{ pf.iconName }}</span>
-              <span class="flex min-w-0 flex-col">
-                <span class="text-[12px] font-bold text-qc-text">{{ pf.label }}</span>
-                <span class="text-[10.5px] leading-snug text-qc-muted">{{ pf.description }}</span>
-              </span>
-            </button>
-          }
-        </div>
-
-        <label class="mt-3 flex cursor-pointer items-center gap-2">
-          <input
-            id="print-credit-toggle"
-            type="checkbox"
-            [checked]="printCredit()"
-            (change)="togglePrintCredit()"
-            class="h-3.5 w-3.5 cursor-pointer accent-qc-accent" />
-          <span class="text-[10.5px] text-qc-muted">Mention « Créé avec QRCraft » en pied de page</span>
-        </label>
-
-        <button
-          type="button"
-          id="print-pack-btn"
-          (click)="onPrintPack()"
-          [disabled]="isPreparingPrint()"
-          class="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-qc-md bg-qc-neutral-bg px-4 py-3 text-[14px] font-semibold text-qc-text transition-colors hover:bg-qc-accent hover:text-white disabled:cursor-wait disabled:opacity-60">
-          <span class="material-symbols-outlined text-lg">picture_as_pdf</span>
-          <span>{{ isPreparingPrint() ? 'Préparation…' : 'Télécharger le PDF' }}</span>
-        </button>
       </div>
     </div>
+
   </div>
 </section>

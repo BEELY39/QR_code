@@ -127,10 +127,46 @@
   --color-qc-heat-1: #F2F0FF;  --color-qc-heat-2: #DCD6FF;  --color-qc-heat-3: #B8ADFF;
   --color-qc-heat-4: #8C7CF6;  --color-qc-heat-5: #5E48EC;  --color-qc-heat-6: #3420C9;
 
-  /* ---- Typographie ---- */
-  --font-qc-sans: 'Inter', system-ui, sans-serif;
-  --font-qc-display: 'Space Grotesk', sans-serif;
-  --font-qc-mono: ui-monospace, monospace;
+  /* ---- Typographie (alignée sur la refonte organique Stitch 015) ---- */
+  --font-qc-sans: 'Instrument Sans', 'Inter', system-ui, sans-serif;
+  --font-qc-display: 'Plus Jakarta Sans', 'Space Grotesk', sans-serif;
+  --font-qc-mono: 'Geist Mono', ui-monospace, monospace;
+
+  /* ---- Palette Organique Stitch (feature 015) ---- */
+  --color-hero-deep: #0B0B14;
+  --color-brand-violet: #4F46E5;
+  --color-brand-mint: #10B981;
+  --color-brand-amber: #F59E0B;
+  --color-brand-cyan: #06B6D4;
+  --color-brand-coral: #F97316;
+  --color-tint-violet: #F1EFFF;
+  --color-tint-amber: #FEF5E4;
+  --color-tint-mint: #E7FAF1;
+  --color-tint-cyan: #E6F7FB;
+  --color-tint-coral: #FFF0E8;
+  --color-wave-step-1: #181633;
+  --color-wave-step-2: #3A3672;
+  --color-wave-step-3: #837FD1;
+  --color-wave-mist: #DAD7FA;
+  --color-light-primary: #3525CD;
+  --color-light-primary-container: #4F46E5;
+  --color-light-on-primary-container: #DAD7FF;
+  --color-light-secondary: #006C49;
+  --color-light-tertiary: #684000;
+  --color-light-surface: #FCF8FF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F5F2FF;
+  --color-light-surface-container: #F0ECF9;
+  --color-light-surface-variant: #E3E0F4;
+  --color-light-on-surface: #1B1B24;
+  --color-light-on-surface-variant: #464555;
+  --color-light-outline-variant: #C7C4D8;
+  --color-dark-primary: #C3C0FF;
+  --color-dark-secondary: #4EDEA3;
+  --color-dark-on-surface: #E4E1EE;
+  --color-dark-on-surface-variant: #C7C4D8;
+  --color-dark-surface-container-high: #2A2933;
+  --color-dark-outline-variant: #464555;
 
   --text-qc-h1: 64px;      --text-qc-h1--line-height: 1.02;   --text-qc-h1--letter-spacing: -0.035em;
   --text-qc-h1-m: 40px;    --text-qc-h1-m--line-height: 1.04; --text-qc-h1-m--letter-spacing: -0.035em;

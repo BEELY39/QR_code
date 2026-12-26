@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, PLATFORM_ID, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { QrCodesApiService } from '../../core/qr-codes/qr-codes-api.service';
@@ -10,20 +10,42 @@ import {
   QrListLoadState,
   SavedQrCode,
 } from '../../core/qr-codes/saved-qr-code.model';
-import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { SimulatorSectionComponent } from '../home/ui/simulator-section/simulator-section.component';
 import { DashboardQrEditorService } from './data-access/dashboard-qr-editor.service';
 import { QrCodeListComponent } from './ui/qr-code-list/qr-code-list.component';
 import { QrCodeDetailComponent } from './ui/qr-code-detail/qr-code-detail.component';
+import { AppTopbarComponent } from './ui/app-topbar/app-topbar.component';
+import { AnalyticsCurveCardComponent } from './ui/analytics-curve-card/analytics-curve-card.component';
+import {
+  AnalyticsInsightsRowComponent,
+  ReportExportFormat,
+} from './ui/analytics-insights-row/analytics-insights-row.component';
+import {
+  AppTopbarTab,
+  DashboardAnalyticsSnapshot,
+  STATIC_DASHBOARD_ANALYTICS_DEFAULT,
+  TopbarQrOption,
+} from './models/dashboard-analytics.model';
 
 /**
- * Tableau de bord connecté `/app` (Smart component) :
- * orchestre la liste paginée, la création / modification via le Studio embarqué
- * (`SimulatorSectionComponent`) et la suppression confirmée des QR codes de l'utilisateur.
+ * Tableau de bord connecté `/app` (Smart component) — Design épuré orienté analytique
+ * (barre supérieure sombre plein cadre, 4 KPI, courbe SVG interactive, appareils & rapport sponsor,
+ * table CRUD réelle des QR codes enregistrés).
+ *
+ * Les métriques de suivi sont figées dans un premier temps (`STATIC_DASHBOARD_ANALYTICS_DEFAULT`).
+ * Voir `docs/dashboard-dynamic-modules.md` pour la liste complète des modules à brancher
+ * sur le futur `DashboardAnalyticsService`.
  */
 @Component({
   selector: 'app-app-home',
-  imports: [RouterLink, IconComponent, SimulatorSectionComponent, QrCodeListComponent, QrCodeDetailComponent],
+  imports: [
+    SimulatorSectionComponent,
+    QrCodeListComponent,
+    QrCodeDetailComponent,
+    AppTopbarComponent,
+    AnalyticsCurveCardComponent,
+    AnalyticsInsightsRowComponent,
+  ],
   templateUrl: './app-home.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -44,6 +66,12 @@ export class AppHomeComponent {
   /** État de chargement de la liste paginée. */
   readonly listState = signal<QrListLoadState>({ kind: 'loading' });
 
+  /** Identifiant du QR code focalisé dans l'analytique ('all' = vue globale). */
+  readonly selectedAnalyticsQrId = signal<string>('all');
+
+  /** Retour visuel lors d'un clic sur Exporter CSV / Télécharger PDF (aperçu figé). */
+  readonly reportExportStatus = signal<string | null>(null);
+
   /** Enregistrement ou suppression en cours. */
   readonly saving = signal<boolean>(false);
   readonly deleting = signal<boolean>(false);
@@ -60,6 +88,59 @@ export class AppHomeComponent {
   /** Identifiant du QR dont le lien court vient d'être copié. */
   readonly copiedQrId = signal<string | null>(null);
 
+  /** Onglet actif dans la barre de navigation supérieure. */
+  readonly activeTopbarTab = computed<AppTopbarTab>(() => {
+    const view = this.viewState().kind;
+    return view === 'create' || view === 'edit' ? 'studio' : 'analytics';
+  });
+
+  /** Options du sélecteur rapide de QR code alimentées par les vrais QR codes enregistrés. */
+  readonly topbarQrOptions = computed<readonly TopbarQrOption[]>(() => {
+    const state = this.listState();
+    if (state.kind !== 'ready') {
+      return [];
+    }
+    return state.page.items.map((qr) => ({
+      id: qr.id,
+      label: qr.label,
+      shortCode: qr.shortCode,
+    }));
+  });
+
+  /**
+   * Instantané analytique affiché dans les 4 KPI, la courbe SVG et la rangée d'insights.
+   * Figé par défaut ; adapte le libellé/code court si l'utilisateur sélectionne un de ses QR codes.
+   */
+  readonly activeAnalytics = computed<DashboardAnalyticsSnapshot>(() => {
+    const selectedId = this.selectedAnalyticsQrId();
+    const state = this.listState();
+    if (selectedId === 'all' || state.kind !== 'ready') {
+      const count = state.kind === 'ready' ? state.page.totalItems : 0;
+      const badge = count > 0 ? `${count} QR ACTIF${count > 1 ? 'S' : ''}` : STATIC_DASHBOARD_ANALYTICS_DEFAULT.badge;
+      return {
+        ...STATIC_DASHBOARD_ANALYTICS_DEFAULT,
+        badge,
+      };
+    }
+
+    const match = state.page.items.find((qr) => qr.id === selectedId);
+    if (!match) {
+      return STATIC_DASHBOARD_ANALYTICS_DEFAULT;
+    }
+
+    return {
+      ...STATIC_DASHBOARD_ANALYTICS_DEFAULT,
+      id: match.id,
+      badge: `/r/${match.shortCode}`,
+      subtitle: `${match.label} · Lien court immuable /r/${match.shortCode} (aperçu statistique figé)`,
+      sponsorReport: {
+        ...STATIC_DASHBOARD_ANALYTICS_DEFAULT.sponsorReport,
+        title: match.label,
+        trackingCode: match.shortCode,
+      },
+    };
+  });
+
   private currentPage = 0;
 
   constructor() {
@@ -70,9 +151,33 @@ export class AppHomeComponent {
     });
   }
 
-  /** Initiale affichée quand Google ne fournit pas de photo. */
-  initial(name: string): string {
-    return name.trim().charAt(0).toUpperCase() || '?';
+  handleTopbarTab(tab: AppTopbarTab): void {
+    switch (tab) {
+      case 'analytics':
+        this.backToList();
+        break;
+      case 'studio':
+        this.openCreate();
+        break;
+      default: {
+        const exhaustive: never = tab;
+        throw new Error(`Onglet inconnu : ${String(exhaustive)}`);
+      }
+    }
+  }
+
+  handleQrSelection(qrId: string): void {
+    this.selectedAnalyticsQrId.set(qrId);
+    this.reportExportStatus.set(null);
+    if (this.viewState().kind !== 'list') {
+      this.backToList();
+    }
+  }
+
+  handleReportExport(format: ReportExportFormat): void {
+    const label = format === 'pdf' ? 'Export PDF' : 'Export CSV';
+    const code = this.activeAnalytics().sponsorReport.trackingCode;
+    this.reportExportStatus.set(`${label} bientôt disponible dès l’activation du tracker (${code}).`);
   }
 
   async loadPage(page: number): Promise<void> {
@@ -166,6 +271,9 @@ export class AppHomeComponent {
     this.actionError.set(null);
     try {
       await this.qrCodesApi.delete(target.id);
+      if (this.selectedAnalyticsQrId() === target.id) {
+        this.selectedAnalyticsQrId.set('all');
+      }
       this.pendingDelete.set(null);
       this.viewState.set({ kind: 'list' });
       this.feedbackMessage.set(`QR code « ${target.label} » supprimé.`);

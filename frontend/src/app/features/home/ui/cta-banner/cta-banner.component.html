@@ -1,13 +1,25 @@
-<section class="bg-white px-4 py-10 dk:px-8 dk:py-28">
-  <div class="mx-auto w-full max-w-qc">
-    <div class="flex flex-col items-center gap-4 rounded-qc-xl bg-qc-accent px-5.5 py-9 text-center text-white dk:gap-6 dk:rounded-qc-hero dk:px-12 dk:py-18">
-      <h2 class="font-qc-display text-[30px] font-bold leading-[1.1] tracking-[-0.03em] dk:text-qc-h2-cta dk:max-w-[760px]">{{ content().title }}</h2>
+<section class="w-full bg-light-surface px-4 py-10 sm:px-6 sm:py-12 dk:py-16">
+  <div class="mx-auto w-full max-w-6xl">
+    <div class="flex flex-col items-center gap-4 rounded-[24px] bg-brand-violet px-5 py-8 text-center text-white shadow-lg sm:rounded-[28px] sm:px-6 sm:py-10 dk:gap-5 dk:px-14 dk:py-16">
+      <h2 class="m-0 max-w-xl font-qc-display text-[24px] font-bold leading-[1.2] tracking-[-0.02em] text-white text-balance sm:text-[28px] dk:text-[38px]">
+        {{ content().title }}
+      </h2>
       @if (content().lead) {
-        <p class="hidden max-w-[560px] text-[18px] leading-[1.6] text-qc-on-accent-muted dk:block">{{ content().lead }}</p>
+        <p class="m-0 max-w-lg text-[15px] leading-[1.55] text-light-on-primary-container sm:text-[16px] dk:text-[17px]">
+          {{ content().lead }}
+        </p>
       }
-      <div class="flex w-full flex-col gap-3 dk:w-auto dk:flex-row dk:flex-wrap dk:justify-center dk:gap-3">
-        <a qcButton="light" qcSize="xl" [qcBlock]="true" [href]="content().primary.href" class="dk:!w-auto dk:h-13">{{ content().primary.label }}</a>
-        <a qcButton="ghost-accent" qcSize="xl" [qcBlock]="true" [href]="content().secondary.href" class="dk:!w-auto dk:h-13 dk:font-semibold">{{ content().secondary.label }}</a>
+      <div class="flex w-full flex-col items-stretch justify-center gap-2.5 pt-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+        <a
+          [href]="content().primary.href"
+          class="inline-flex items-center justify-center rounded-full bg-white px-7 py-3 text-[14px] font-semibold text-light-on-surface no-underline transition-colors hover:bg-tint-violet">
+          {{ content().primary.label }}
+        </a>
+        <a
+          [href]="content().secondary.href"
+          class="inline-flex items-center justify-center rounded-full border border-light-on-primary-container px-7 py-3 text-[14px] font-semibold text-white no-underline transition-colors hover:bg-light-primary">
+          {{ content().secondary.label }}
+        </a>
       </div>
     </div>
   </div>

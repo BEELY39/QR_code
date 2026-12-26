@@ -1,0 +1,99 @@
+<section id="horaires" class="flex flex-col gap-5 rounded-[20px] border border-light-outline-variant bg-white p-4 sm:gap-6 sm:p-6 md:p-8">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="m-0 font-qc-display text-[20px] font-bold text-light-on-surface">
+          À quelle heure votre audience scanne
+        </h2>
+        <span class="rounded-full bg-light-surface-container px-2.5 py-0.5 text-[11px] font-semibold text-light-on-surface-variant">
+          Aperçu · Tracker à venir
+        </span>
+      </div>
+      <p class="m-0 mt-1 text-[15px] text-light-on-surface-variant">
+        Exemple de distribution horaire · Pic observé entre 20 h et 22 h
+      </p>
+    </div>
+
+    <div role="tablist" aria-label="Période du graphique" class="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface-container p-1">
+      <button
+        type="button"
+        role="tab"
+        data-period="7j"
+        [attr.aria-selected]="period() === '7j'"
+        (click)="setPeriod('7j')"
+        class="cursor-pointer rounded-full px-4 py-1 text-[12px] font-semibold transition-colors"
+        [class]="period() === '7j' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+        7 jours
+      </button>
+      <button
+        type="button"
+        role="tab"
+        data-period="30j"
+        [attr.aria-selected]="period() === '30j'"
+        (click)="setPeriod('30j')"
+        class="cursor-pointer rounded-full px-4 py-1 text-[12px] font-semibold transition-colors"
+        [class]="period() === '30j' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+        30 jours
+      </button>
+      <button
+        type="button"
+        role="tab"
+        data-period="all"
+        [attr.aria-selected]="period() === 'all'"
+        (click)="setPeriod('all')"
+        class="cursor-pointer rounded-full px-4 py-1 text-[12px] font-semibold transition-colors"
+        [class]="period() === 'all' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+        Tout
+      </button>
+    </div>
+  </div>
+
+  <!-- 4 pastilles pastel des moments de la journée -->
+  <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+    <div class="flex items-center justify-between gap-2 rounded-2xl bg-tint-violet p-3 sm:p-4">
+      <div>
+        <p class="m-0 text-[11px] font-semibold text-light-primary sm:text-[12px]">Nuit (0 h – 6 h)</p>
+        <p class="m-0 font-qc-mono text-[15px] font-semibold tabular-nums text-light-on-surface sm:text-[16px]">6 %</p>
+      </div>
+      <span class="material-symbols-outlined text-[20px] text-light-primary sm:text-[24px]" aria-hidden="true">bedtime</span>
+    </div>
+    <div class="flex items-center justify-between gap-2 rounded-2xl bg-tint-amber p-3 sm:p-4">
+      <div>
+        <p class="m-0 text-[11px] font-semibold text-light-tertiary sm:text-[12px]">Matin (6 h – 12 h)</p>
+        <p class="m-0 font-qc-mono text-[15px] font-semibold tabular-nums text-light-on-surface sm:text-[16px]">13 %</p>
+      </div>
+      <span class="material-symbols-outlined text-[20px] text-brand-amber sm:text-[24px]" aria-hidden="true">wb_twilight</span>
+    </div>
+    <div class="flex items-center justify-between gap-2 rounded-2xl bg-tint-mint p-3 sm:p-4">
+      <div>
+        <p class="m-0 text-[11px] font-semibold text-light-secondary sm:text-[12px]">Après-midi (12 h – 18 h)</p>
+        <p class="m-0 font-qc-mono text-[15px] font-semibold tabular-nums text-light-on-surface sm:text-[16px]">27 %</p>
+      </div>
+      <span class="material-symbols-outlined text-[20px] text-brand-mint sm:text-[24px]" aria-hidden="true">wb_sunny</span>
+    </div>
+    <div class="flex items-center justify-between gap-2 rounded-2xl bg-tint-coral p-3 sm:p-4">
+      <div>
+        <p class="m-0 text-[11px] font-semibold text-light-tertiary sm:text-[12px]">Soirée (18 h – 0 h)</p>
+        <p class="m-0 font-qc-mono text-[15px] font-semibold tabular-nums text-light-on-surface sm:text-[16px]">54 %</p>
+      </div>
+      <span class="material-symbols-outlined text-[20px] text-brand-coral sm:text-[24px]" aria-hidden="true">local_fire_department</span>
+    </div>
+  </div>
+
+  <!-- Graphique à barres horaires colorées -->
+  <div id="hourly-chart" class="grid h-44 grid-cols-9 items-end gap-1 border-b border-light-outline-variant pb-2 pt-4 sm:h-48 sm:gap-2">
+    @for (bar of bars(); track bar.label) {
+      <div data-testid="hourly-bar" class="flex h-full flex-col items-center justify-end gap-1">
+        <span class="font-qc-mono text-[10px] font-medium tabular-nums text-light-on-surface-variant sm:text-[11px]">{{ bar.val }}</span>
+        <div class="flex w-full flex-1 items-end justify-center">
+          <div
+            class="w-full max-w-10 rounded-t-lg transition-all duration-200"
+            [class]="bar.colorClass"
+            [style.height.%]="bar.heightPct">
+          </div>
+        </div>
+        <span class="font-qc-mono text-[10px] font-medium text-light-on-surface-variant sm:text-[11px]">{{ bar.label }}</span>
+      </div>
+    }
+  </div>
+</section>

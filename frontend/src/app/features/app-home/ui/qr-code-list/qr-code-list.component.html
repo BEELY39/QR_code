@@ -1,100 +1,182 @@
-@if (page().items.length === 0) {
-  <div class="flex flex-col items-center justify-center gap-4 rounded-qc-panel border border-dashed border-qc-line bg-white px-6 py-14 text-center">
-    <p class="m-0 font-qc-display text-[20px] font-bold text-qc-ink">
-      Aucun QR code enregistré pour le moment
-    </p>
-    <p class="m-0 max-w-[460px] text-qc-body text-qc-muted">
-      Créez votre premier QR code : ses réglages sont enregistrés sous une clé courte unique, sans jamais perdre votre personnalisation.
-    </p>
-    <button
-      type="button"
-      data-action="create-empty"
-      (click)="createClick.emit()"
-      class="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-qc-pill bg-qc-accent px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-qc-accent-hover">
-      + Créer un QR code
-    </button>
-  </div>
-} @else {
-  <div class="grid grid-cols-1 gap-4 dk:grid-cols-2">
-    @for (qr of page().items; track qr.id) {
-      <article class="flex flex-col justify-between gap-4 rounded-qc-panel border border-qc-line bg-white p-5 transition-colors hover:border-qc-accent/40">
-        <div class="flex flex-col gap-2">
-          <div class="flex items-start justify-between gap-3">
-            <h2 class="m-0 font-qc-display text-[18px] font-bold text-qc-ink break-words">
-              {{ qr.label }}
-            </h2>
-            <span class="shrink-0 rounded-qc-pill bg-qc-neutral-bg px-3 py-1 text-[12px] font-semibold uppercase tracking-wide text-qc-ink">
-              {{ kindLabel(qr.kind) }}
-            </span>
-          </div>
+<section id="mes-qr-codes" class="flex flex-col overflow-hidden rounded-[20px] border border-light-outline-variant bg-white shadow-sm">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant p-4 sm:gap-4 sm:p-6">
+    <div>
+      <h2 class="m-0 font-qc-display text-[20px] font-bold text-light-on-surface">Tous mes QR codes générés</h2>
+      <p class="m-0 mt-1 text-[14px] text-light-on-surface-variant">
+        Cliquez sur une ligne pour filtrer l’aperçu analytique ou gérer votre QR code.
+      </p>
+    </div>
 
-          <p class="m-0 truncate text-[14px] text-qc-muted" [title]="payloadPreview(qr)">
-            {{ payloadPreview(qr) }}
-          </p>
-
-          <div class="mt-1 flex flex-wrap items-center gap-2 rounded-qc-md bg-qc-surface px-3 py-2 text-[13px]">
-            <span class="font-mono font-semibold text-qc-accent">{{ qr.shortUrl }}</span>
-            <button
-              type="button"
-              data-action="copy"
-              (click)="copyShortUrlClick.emit(qr)"
-              class="ml-auto cursor-pointer text-[12px] font-semibold text-qc-muted hover:text-qc-ink">
-              {{ copiedId() === qr.id ? 'Copié ✓' : 'Copier' }}
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-qc-line pt-3">
-          <span class="text-[12px] text-qc-muted">
-            Modifié le {{ qr.updatedAt | date:'dd/MM/yyyy HH:mm' }}
-          </span>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              data-action="view"
-              (click)="viewClick.emit(qr)"
-              class="cursor-pointer rounded-qc-md border border-qc-line px-3 py-1.5 text-[13px] font-semibold text-qc-ink hover:bg-qc-surface">
-              Voir
-            </button>
-            <button
-              type="button"
-              data-action="edit"
-              (click)="editClick.emit(qr)"
-              class="cursor-pointer rounded-qc-md border border-qc-line px-3 py-1.5 text-[13px] font-semibold text-qc-accent hover:bg-qc-surface">
-              Modifier
-            </button>
-            <button
-              type="button"
-              data-action="delete"
-              (click)="deleteClick.emit(qr)"
-              class="cursor-pointer rounded-qc-md border border-qc-line px-3 py-1.5 text-[13px] font-semibold text-red-600 hover:bg-red-50">
-              Supprimer
-            </button>
-          </div>
-        </div>
-      </article>
-    }
+    <div class="flex flex-wrap items-center gap-2">
+      <div
+        role="tablist"
+        aria-label="Filtrer les QR codes"
+        class="inline-flex flex-wrap items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface-container p-1">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeFilter() === 'all'"
+          (click)="setFilter('all')"
+          class="cursor-pointer rounded-full px-3 py-1 text-[12px] font-semibold transition-colors"
+          [class]="activeFilter() === 'all' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+          Tous ({{ page().totalItems }})
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeFilter() === 'url'"
+          (click)="setFilter('url')"
+          class="cursor-pointer rounded-full px-3 py-1 text-[12px] font-semibold transition-colors"
+          [class]="activeFilter() === 'url' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+          Liens
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeFilter() === 'text'"
+          (click)="setFilter('text')"
+          class="cursor-pointer rounded-full px-3 py-1 text-[12px] font-semibold transition-colors"
+          [class]="activeFilter() === 'text' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+          Texte
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeFilter() === 'wifi'"
+          (click)="setFilter('wifi')"
+          class="cursor-pointer rounded-full px-3 py-1 text-[12px] font-semibold transition-colors"
+          [class]="activeFilter() === 'wifi' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+          Wi-Fi
+        </button>
+      </div>
+    </div>
   </div>
 
-  @if (page().totalPages > 1) {
-    <nav aria-label="Pagination des QR codes" class="mt-6 flex items-center justify-between gap-4">
-      <button
-        type="button"
-        [disabled]="page().page <= 0"
-        (click)="pageChange.emit(page().page - 1)"
-        class="cursor-pointer rounded-qc-md border border-qc-line bg-white px-4 py-2 text-[14px] font-semibold text-qc-ink disabled:cursor-not-allowed disabled:opacity-40">
-        Précédent
-      </button>
-      <span class="text-[14px] text-qc-muted">
-        Page {{ page().page + 1 }} / {{ page().totalPages }} ({{ page().totalItems }} QR codes)
+  @if (page().items.length === 0) {
+    <div class="flex flex-col items-center justify-center gap-4 px-6 py-14 text-center">
+      <span class="flex h-12 w-12 items-center justify-center rounded-full bg-tint-violet text-light-primary">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">qr_code_2</span>
       </span>
+      <p class="m-0 font-qc-display text-[20px] font-bold text-light-on-surface">
+        Aucun QR code enregistré pour le moment
+      </p>
+      <p class="m-0 max-w-[460px] text-[15px] text-light-on-surface-variant">
+        Créez votre premier QR code : ses réglages sont enregistrés sous une clé courte unique, sans jamais perdre votre personnalisation.
+      </p>
       <button
         type="button"
-        [disabled]="page().page + 1 >= page().totalPages"
-        (click)="pageChange.emit(page().page + 1)"
-        class="cursor-pointer rounded-qc-md border border-qc-line bg-white px-4 py-2 text-[14px] font-semibold text-qc-ink disabled:cursor-not-allowed disabled:opacity-40">
-        Suivant
+        data-action="create-empty"
+        (click)="createClick.emit()"
+        class="mt-1 inline-flex cursor-pointer items-center gap-2 rounded-full bg-light-primary px-6 py-3 text-[14px] font-semibold text-white transition-colors hover:bg-brand-violet">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+        <span>Créer un QR code</span>
       </button>
-    </nav>
+    </div>
+  } @else if (filteredItems().length === 0) {
+    <div class="px-6 py-10 text-center text-[14px] text-light-on-surface-variant">
+      Aucun QR code dans cette catégorie sur cette page.
+    </div>
+  } @else {
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr class="border-b border-light-outline-variant bg-light-surface-container-low text-[12px] font-semibold text-light-on-surface-variant">
+            <th class="px-4 py-3 font-medium sm:px-6">QR Code / Campagne</th>
+            <th class="px-3 py-3 font-medium sm:px-4">Type</th>
+            <th class="px-3 py-3 font-medium sm:px-4">Lien court immuable</th>
+            <th class="hidden px-4 py-3 font-medium md:table-cell">Mis à jour</th>
+            <th class="px-4 py-3 text-right font-medium sm:px-6">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant text-[14px]">
+          @for (qr of filteredItems(); track qr.id) {
+            <tr
+              (click)="selectRowClick.emit(qr)"
+              class="cursor-pointer transition-colors hover:bg-light-surface-container-low/70"
+              [class.bg-tint-violet/40]="selectedId() === qr.id">
+              <td class="px-4 py-3.5 sm:px-6 sm:py-4">
+                <p class="m-0 font-semibold text-light-on-surface">{{ qr.label }}</p>
+                <p class="m-0 mt-0.5 max-w-[180px] truncate text-[12px] text-light-on-surface-variant sm:max-w-[280px]" [title]="payloadPreview(qr)">
+                  {{ payloadPreview(qr) }}
+                </p>
+              </td>
+              <td class="px-3 py-3.5 sm:px-4 sm:py-4">
+                <span
+                  class="inline-flex rounded-full px-3 py-1 text-[12px] font-semibold"
+                  [class]="qr.kind === 'url' ? 'bg-tint-violet text-light-primary'
+                         : qr.kind === 'text' ? 'bg-tint-amber text-light-tertiary'
+                         : 'bg-tint-cyan text-light-on-surface'">
+                  {{ kindLabel(qr.kind) }}
+                </span>
+              </td>
+              <td class="px-3 py-3.5 sm:px-4 sm:py-4">
+                <div class="inline-flex items-center gap-2">
+                  <span class="rounded-lg bg-tint-violet px-2.5 py-1 font-qc-mono text-[12px] font-medium text-light-primary">
+                    /r/{{ qr.shortCode }}
+                  </span>
+                  <button
+                    type="button"
+                    data-action="copy"
+                    (click)="$event.stopPropagation(); copyShortUrlClick.emit(qr)"
+                    class="cursor-pointer rounded-full border border-light-outline-variant bg-white px-2.5 py-0.5 text-[11px] font-semibold text-light-on-surface-variant hover:bg-light-surface-container">
+                    {{ copiedId() === qr.id ? 'Copié ✓' : 'Copier' }}
+                  </button>
+                </div>
+              </td>
+              <td class="hidden whitespace-nowrap px-4 py-4 font-qc-mono text-[12px] text-light-on-surface-variant md:table-cell">
+                {{ qr.updatedAt | date:'dd/MM/yyyy HH:mm' }}
+              </td>
+              <td class="px-4 py-3.5 text-right sm:px-6 sm:py-4">
+                <div class="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-action="view"
+                    (click)="$event.stopPropagation(); viewClick.emit(qr)"
+                    class="cursor-pointer rounded-full border border-light-outline-variant bg-white px-3.5 py-1.5 text-[12px] font-semibold text-light-on-surface hover:bg-light-surface-container">
+                    Voir
+                  </button>
+                  <button
+                    type="button"
+                    data-action="edit"
+                    (click)="$event.stopPropagation(); editClick.emit(qr)"
+                    class="cursor-pointer rounded-full border border-light-outline-variant bg-tint-violet px-3.5 py-1.5 text-[12px] font-semibold text-light-primary hover:bg-light-surface-variant">
+                    Modifier
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete"
+                    (click)="$event.stopPropagation(); deleteClick.emit(qr)"
+                    class="cursor-pointer rounded-full border border-red-200 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-red-600 hover:bg-red-50">
+                    Supprimer
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (page().totalPages > 1) {
+      <nav aria-label="Pagination des QR codes" class="flex items-center justify-between gap-4 border-t border-light-outline-variant px-6 py-4">
+        <button
+          type="button"
+          [disabled]="page().page <= 0"
+          (click)="pageChange.emit(page().page - 1)"
+          class="cursor-pointer rounded-full border border-light-outline-variant bg-white px-4 py-1.5 text-[13px] font-semibold text-light-on-surface disabled:cursor-not-allowed disabled:opacity-40">
+          Précédent
+        </button>
+        <span class="font-qc-mono text-[12px] text-light-on-surface-variant">
+          Page {{ page().page + 1 }} / {{ page().totalPages }} ({{ page().totalItems }} QR codes)
+        </span>
+        <button
+          type="button"
+          [disabled]="page().page + 1 >= page().totalPages"
+          (click)="pageChange.emit(page().page + 1)"
+          class="cursor-pointer rounded-full border border-light-outline-variant bg-white px-4 py-1.5 text-[13px] font-semibold text-light-on-surface disabled:cursor-not-allowed disabled:opacity-40">
+          Suivant
+        </button>
+      </nav>
+    }
   }
-}
+</section>

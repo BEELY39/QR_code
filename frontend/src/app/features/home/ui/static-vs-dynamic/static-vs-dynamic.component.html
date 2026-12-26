@@ -1,49 +1,83 @@
-<section class="bg-white py-14 dk:py-28">
-  <div class="mx-auto flex w-full max-w-qc flex-col gap-5 px-4 dk:gap-14 dk:px-8">
+<section class="w-full bg-light-surface py-14 dk:py-16">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6">
 
-    <div class="flex max-w-[720px] flex-col gap-4">
-      <span class="text-[12px] font-semibold uppercase tracking-[0.08em] text-qc-accent dk:text-[13px]">{{ heading().eyebrow }}</span>
-      <h2 class="font-qc-display text-qc-h2-m font-bold tracking-[-0.03em] dk:text-qc-h2 text-qc-text">{{ heading().title }}</h2>
+    <div class="max-w-2xl">
+      <h2 class="m-0 mb-2 font-qc-display text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-light-on-surface text-balance md:text-[36px]">
+        {{ heading().title }}
+      </h2>
       @if (heading().lead) {
-        <p class="hidden text-[18px] leading-[1.6] text-qc-muted dk:block">{{ heading().lead }}</p>
+        <p class="m-0 text-[16px] leading-[1.55] text-light-on-surface-variant text-pretty md:text-[17px]">
+          {{ heading().lead }}
+        </p>
       }
     </div>
 
     <!-- Mobile -->
-    <div class="flex flex-col gap-3.5 dk:hidden">
+    <div class="flex flex-col gap-4 dk:hidden">
       @for (offer of offersMobile(); track offer.title) {
-        <div class="flex flex-col gap-3.5 rounded-qc-card-lg p-5.5 {{ offer.tone === 'dark' ? 'bg-qc-ink text-white' : 'border border-qc-line text-qc-text' }}">
-          <div class="flex items-center justify-between">
-            <h3 class="font-qc-display text-[21px] font-bold">{{ offer.title }}</h3>
-            <qc-badge [variant]="offer.tone === 'dark' ? 'accent' : 'neutral'">{{ offer.badge }}</qc-badge>
+        <article
+          class="flex flex-col justify-between gap-4 rounded-[20px] border p-6"
+          [class]="offer.tone === 'dark' ? 'border-dark-outline-variant bg-hero-deep text-dark-on-surface shadow-lg' : 'border-light-outline-variant bg-light-surface-container-low text-light-on-surface'">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="m-0 font-qc-display text-[22px] font-bold">{{ offer.title }}</h3>
+            <span
+              class="rounded-full px-3 py-1 text-[12px] font-semibold"
+              [class]="offer.tone === 'dark' ? 'bg-brand-violet text-white' : 'border border-light-outline-variant bg-white text-light-on-surface-variant'">
+              {{ offer.badge }}
+            </span>
           </div>
-          <p class="text-[15px] leading-[1.55] {{ offer.tone === 'dark' ? 'text-qc-on-dark-muted' : 'text-qc-muted' }}">{{ offer.description }}</p>
-          <a [href]="offer.cta.href" class="font-semibold no-underline {{ offer.tone === 'dark' ? 'text-white' : 'text-qc-text' }}">{{ offer.cta.label }}</a>
-        </div>
+          <p class="m-0 text-[15px] leading-[1.55]" [class]="offer.tone === 'dark' ? 'text-dark-on-surface-variant' : 'text-light-on-surface-variant'">
+            {{ offer.description }}
+          </p>
+          <a
+            [href]="offer.cta.href"
+            class="inline-flex w-fit items-center rounded-full px-5 py-2.5 text-[14px] font-semibold no-underline transition-colors"
+            [class]="offer.tone === 'dark' ? 'bg-white text-light-on-surface hover:bg-tint-violet' : 'border border-light-outline-variant bg-white text-light-on-surface hover:bg-light-surface-container'">
+            {{ offer.cta.label }}
+          </a>
+        </article>
       }
     </div>
 
     <!-- Desktop -->
-    <div class="hidden grid-cols-2 gap-6 dk:grid">
+    <div class="hidden grid-cols-2 items-stretch gap-6 dk:grid">
       @for (offer of offers(); track offer.title) {
-        <div class="flex flex-col gap-6 rounded-qc-xl p-10 {{ offer.tone === 'dark' ? 'bg-qc-ink text-white' : 'border border-qc-line text-qc-text' }}">
-          <div class="flex items-center justify-between">
-            <h3 class="font-qc-display text-[26px] font-bold">{{ offer.title }}</h3>
-            <qc-badge [variant]="offer.badgeVariant">{{ offer.badge }}</qc-badge>
+        <article
+          class="flex flex-col justify-between gap-6 rounded-[20px] border p-8"
+          [class]="offer.tone === 'dark' ? 'border-dark-outline-variant bg-hero-deep text-dark-on-surface shadow-lg' : 'border-light-outline-variant bg-light-surface-container-low text-light-on-surface'">
+          <div class="flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="m-0 font-qc-display text-[24px] font-bold">{{ offer.title }}</h3>
+              <span
+                class="rounded-full px-4 py-1 text-[12px] font-semibold"
+                [class]="offer.tone === 'dark' ? 'bg-brand-violet text-white' : 'border border-light-outline-variant bg-white text-light-on-surface-variant'">
+                {{ offer.badge }}
+              </span>
+            </div>
+            <p class="m-0 text-[15px] leading-[1.55]" [class]="offer.tone === 'dark' ? 'text-dark-on-surface-variant' : 'text-light-on-surface-variant'">
+              {{ offer.description }}
+            </p>
+            <ul class="m-0 flex list-none flex-col gap-2.5 p-0 pt-2 text-[15px]">
+              @for (feature of offer.features; track feature) {
+                <li class="flex items-center gap-2.5">
+                  <span
+                    class="material-symbols-outlined text-[18px]"
+                    [class]="offer.tone === 'dark' ? 'text-dark-secondary' : 'text-light-secondary'"
+                    aria-hidden="true">check_circle</span>
+                  <span>{{ feature }}</span>
+                </li>
+              }
+            </ul>
           </div>
-          <p class="text-[16px] leading-[1.6] {{ offer.tone === 'dark' ? 'text-qc-on-dark-muted' : 'text-qc-muted' }}">{{ offer.description }}</p>
-          <ul class="flex flex-col gap-3.5 text-[15px]">
-            @for (feature of offer.features; track feature) {
-              <li class="flex gap-3">
-                <span class="shrink-0 {{ offer.tone === 'dark' ? 'text-qc-accent-on-dark' : 'text-qc-text' }}"><qc-icon name="check" [size]="20" [strokeWidth]="2.2" /></span>
-                {{ feature }}
-              </li>
-            }
-          </ul>
-          <div class="mt-auto">
-            <a [qcButton]="offer.ctaVariant" qcSize="md" [href]="offer.cta.href">{{ offer.cta.label }}</a>
-          </div>
-        </div>
+          <footer class="pt-2">
+            <a
+              [href]="offer.cta.href"
+              class="inline-flex items-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold no-underline transition-colors"
+              [class]="offer.tone === 'dark' ? 'bg-white text-light-on-surface hover:bg-tint-violet' : 'border border-light-outline-variant bg-white text-light-on-surface hover:bg-light-surface-container'">
+              {{ offer.cta.label }}
+            </a>
+          </footer>
+        </article>
       }
     </div>
   </div>
