@@ -10,12 +10,15 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import fr.qrcodecraft.api.config.CacheConfig;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -69,21 +72,25 @@ public class QrCodeService {
 
 	private final JsonMapper jsonMapper;
 
+	private final CacheManager cacheManager;
+
 	private final Clock clock;
 
 	@Autowired
 	public QrCodeService(QrCodeRepository repository, UuidV7Generator uuidV7Generator,
-			ShortCodeGenerator shortCodeGenerator, QrCodeProperties properties, JsonMapper jsonMapper) {
-		this(repository, uuidV7Generator, shortCodeGenerator, properties, jsonMapper, Clock.systemUTC());
+			ShortCodeGenerator shortCodeGenerator, QrCodeProperties properties, JsonMapper jsonMapper,
+			CacheManager cacheManager) {
+		this(repository, uuidV7Generator, shortCodeGenerator, properties, jsonMapper, cacheManager, Clock.systemUTC());
 	}
 
 	QrCodeService(QrCodeRepository repository, UuidV7Generator uuidV7Generator, ShortCodeGenerator shortCodeGenerator,
-			QrCodeProperties properties, JsonMapper jsonMapper, Clock clock) {
+			QrCodeProperties properties, JsonMapper jsonMapper, CacheManager cacheManager, Clock clock) {
 		this.repository = repository;
 		this.uuidV7Generator = uuidV7Generator;
 		this.shortCodeGenerator = shortCodeGenerator;
 		this.properties = properties;
 		this.jsonMapper = jsonMapper;
+		this.cacheManager = cacheManager;
 		this.clock = clock;
 	}
 
@@ -135,14 +142,26 @@ public class QrCodeService {
 		ValidatedInput validated = validateAndNormalize(request);
 		entity.update(validated.label(), validated.kind(), serialize(validated.payload()), serialize(validated.design()),
 				clock.instant().truncatedTo(ChronoUnit.MICROS));
-		return toResponse(repository.save(entity));
+		QrCode saved = repository.save(entity);
+		evictRedirectRule(saved.getShortCode());
+		return toResponse(saved);
 	}
 
 	@Transactional
 	public void delete(UUID userId, UUID id) {
-		long deleted = repository.deleteByIdAndUserId(id, userId);
-		if (deleted == 0) {
-			throw new QrCodeNotFoundException();
+		QrCode entity = repository.findByIdAndUserId(id, userId).orElseThrow(QrCodeNotFoundException::new);
+		String shortCode = entity.getShortCode();
+		repository.delete(entity);
+		evictRedirectRule(shortCode);
+	}
+
+	private void evictRedirectRule(String shortCode) {
+		if (cacheManager == null || shortCode == null) {
+			return;
+		}
+		Cache cache = cacheManager.getCache(CacheConfig.REDIRECT_RULES);
+		if (cache != null) {
+			cache.evict(shortCode);
 		}
 	}
 

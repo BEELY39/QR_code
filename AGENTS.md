@@ -180,22 +180,26 @@ Plan détaillé, justification et checklist complète dans [`docs/tracking-archi
   dans le cookie `qrcraft_session` `HttpOnly` / `SameSite=Strict` / `Path=/api`), `POST /api/auth/google`,
   `GET /api/me`, `POST /api/auth/logout`, table `users` (`V1`), `/connexion`, `/inscription`, `/app`.
   Issues #219 – #225 encore ouvertes sur GitHub (fusion sur `dev`, pas encore `main`).
-- **014 — CRUD des QR codes enregistrés** : **implémentée et commitée localement** sur
-  `feat/014-qr-code-crud` (branche issue de `dev`). Migration `V2__create_qr_codes.sql`, API REST
-  `/api/qr-codes` (UUIDv7 + clé courte Base62 8 car.), 113 tests API, 222 tests site. Issues
-  #229 – #232, epic #228. **Reste** : push et PR sur accord explicite de l'utilisateur.
-- **015 — Refonte visuelle organique (Stitch)** : **implémentée** sur
-  `feat/015-redesign-organique-stitch` (issue de `feat/014-qr-code-crud`). Intégration pixel-perfect
-  des 4 maquettes `modul_test/stitch_redesign_organique_qr_code_craft/` : tokens organiques Tailwind
-  v4 + polices (`Plus Jakarta Sans`, `Instrument Sans`, `Geist Mono`), `OrganicWaveComponent` (vagues
-  SVG multi-couches), `/connexion` & `/inscription` (fond organique, Google-only conservé), `/` avec
-  Studio interactif réel en 3 colonnes arrondies au-dessus de la ligne de flottaison (et responsive
-  mobile/tablette avec Pack impression repliable), et `/app` en mise en page plein cadre épurée
-  orientée analytique (`AppTopbarComponent` sans sidebar, 4 KPI, `AnalyticsCurveCardComponent` à
-  courbe Bézier SVG interactive, `AnalyticsInsightsRowComponent` Appareils + Rapport sponsor, table
-  CRUD réelle des QR codes et Studio connecté). Tous les modules analytiques actuellement figés et
-  leurs futurs services/endpoints sont inventoriés dans [`docs/dashboard-dynamic-modules.md`](docs/dashboard-dynamic-modules.md).
-  Jalon n° 5, epic #233, issues #234 – #237. **Reste** : commit, push et PR sur accord explicite de
-  l'utilisateur.
-- **Suite prévue** : redirection publique `GET /r/{shortCode}` (cache Caffeine + `ScanContextService`
-  + enregistrement asynchrone borné des scans), entités `Campaign`, `Scan`, `ScanDailyRollup`.
+- **014 — CRUD des QR codes enregistrés** : **fusionnée dans `dev`** (poussée sur `origin/dev`).
+  Migration `V2__create_qr_codes.sql`, API REST `/api/qr-codes` (UUIDv7 + clé courte Base62 8 car.).
+  Issues #229 – #232, epic #228.
+- **015 — Refonte visuelle organique (Stitch)** : **fusionnée dans `dev`** (poussée sur `origin/dev`).
+  Intégration pixel-perfect des 4 maquettes `modul_test/stitch_redesign_organique_qr_code_craft/` :
+  tokens organiques Tailwind v4 + polices (`Plus Jakarta Sans`, `Instrument Sans`, `Geist Mono`),
+  `OrganicWaveComponent`, `/connexion` & `/inscription`, `/` avec Studio 3 colonnes arrondies
+  responsive, et `/app` plein cadre épuré orienté analytique (`AppTopbarComponent`, 4 KPI,
+  `AnalyticsCurveCardComponent`, `AnalyticsInsightsRowComponent`, table CRUD réelle). Modules figés
+  inventoriés dans [`docs/dashboard-dynamic-modules.md`](docs/dashboard-dynamic-modules.md).
+  Jalon n° 5, epic #233, issues #234 – #237.
+- **016 — Redirection publique & Tracking asynchrone des scans** : **implémentée et validée** sur
+  `feat/016-redirection-tracking-scans` (issue de `dev`). Migration `V3__create_scans.sql` (index
+  `(qr_code_id, scanned_at DESC)`, `ON DELETE CASCADE`, zéro IP, zéro `@ManyToOne`), `GET/HEAD /r/{shortCode}`
+  (`302 Found`, anti-Open Redirect, cache Caffeine `redirect-rules` sur `RedirectRule` léger + éviction
+  `PUT`/`DELETE` dans `QrCodeService`), `DeviceResolver` borné à `1 000` entrées, exécuteur async
+  `scanTrackingExecutor` borné (`maxPoolSize=2`, file `500`, `DiscardPolicy`), filtrage `HEAD`/bots.
+  **130/130 tests Maven (`clean verify` + Testcontainers PostgreSQL 17) verts**. Jalon n° 6, epic
+  #241, issues #238 – #240. **Reste** : fusion/push dans `dev` sur accord explicite de l'utilisateur.
+- **Suite prévue** : **Sprint 017** (agrégations SQL `GROUP BY` + `AT TIME ZONE :tz`, rollups
+  journaliers `V4__create_scan_daily_rollups.sql`, API `/api/analytics/*` et branchement de
+  `DashboardAnalyticsService` sur les 12 modules de `/app`), puis **Sprint 018** (`Campaign`, tags,
+  UTM, A/B testing) et **Sprint 019** (Dockerfile JRE 21 Alpine + mesure `docker stats` Dokploy).

@@ -49,6 +49,8 @@ public class SecurityConfig {
 			.logout(AbstractHttpConfigurer::disable)
 			.authorizeHttpRequests(auth -> auth
 				.requestMatchers("/actuator/health").permitAll()
+				.requestMatchers(HttpMethod.GET, "/r/*").permitAll()
+				.requestMatchers(HttpMethod.HEAD, "/r/*").permitAll()
 				.requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/auth/google", "/api/auth/logout").permitAll()
 				.anyRequest().authenticated())

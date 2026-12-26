@@ -18,6 +18,9 @@ import nl.basjes.parse.useragent.UserAgentAnalyzer;
 @Component
 public class DeviceResolver {
 
+	/** Cache interne Yauaa borné à 1 000 entrées pour préserver le budget RAM 512 Mo. */
+	public static final int CACHE_SIZE = 1_000;
+
 	static final String DEVICE_CLASS = "DeviceClass";
 
 	static final String OPERATING_SYSTEM_NAME = "OperatingSystemName";
@@ -35,7 +38,7 @@ public class DeviceResolver {
 	public DeviceResolver() {
 		this.analyzer = UserAgentAnalyzer.newBuilder()
 			.withFields(DEVICE_CLASS, OPERATING_SYSTEM_NAME, AGENT_NAME)
-			.withCache(10_000)
+			.withCache(CACHE_SIZE)
 			.hideMatcherLoadStats()
 			.dropTests()
 			.immediateInitialization()

@@ -14,6 +14,8 @@ public interface QrCodeRepository extends JpaRepository<QrCode, UUID> {
 
 	Optional<QrCode> findByIdAndUserId(UUID id, UUID userId);
 
+	Optional<QrCode> findByShortCode(String shortCode);
+
 	boolean existsByShortCode(String shortCode);
 
 	long deleteByIdAndUserId(UUID id, UUID userId);

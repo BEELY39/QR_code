@@ -100,10 +100,10 @@ Découper le Sprint 016 en **3 tickets séquentiels**, chacun validé par `./mvn
 
 ## 4. Checklist de validation avant de passer au Sprint 017
 
-- [ ] Sprints 014 et 015 commités/fusionnés proprement sur `dev`.
-- [ ] Cache interne de Yauaa vérifié et borné (`<= 1_000`) dans `DeviceResolver.java`.
-- [ ] Migration `V3__create_scans.sql` validée par Flyway + Testcontainers (avec index `(qr_code_id, scanned_at DESC)`).
-- [ ] Cache `redirect-rules` stocke uniquement un `record` léger et est invalidé sur `PUT`/`DELETE`.
-- [ ] Pool async borné (`<= 2` threads + `DiscardPolicy`) vérifié, aucun `HttpServletRequest` passé en async.
-- [ ] Tests verts sur `302`, bots ignorés, `HEAD` ignorés et zéro IP en base/logs.
+- [X] Sprints 014 et 015 commités/fusionnés proprement sur `dev`.
+- [X] Cache interne de Yauaa vérifié et borné (`<= 1_000`) dans `DeviceResolver.java`.
+- [X] Migration `V3__create_scans.sql` validée par Flyway + Testcontainers (avec index `(qr_code_id, scanned_at DESC)`).
+- [X] Cache `redirect-rules` stocke uniquement un `record` léger et est invalidé sur `PUT`/`DELETE`.
+- [X] Pool async borné (`<= 2` threads + `DiscardPolicy`) vérifié, aucun `HttpServletRequest` passé en async.
+- [X] Tests verts sur `302`, bots ignorés, `HEAD` ignorés et zéro IP en base/logs (130 tests `.\mvnw.cmd clean verify` verts).
 - [ ] Mesure mémoire réelle (`docker stats`) effectuée pour arbitrer entre 512 Mo et 768 Mo sur Dokploy.
