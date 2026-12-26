@@ -68,7 +68,13 @@
           Lien d’indexation immuable (clé {{ qr().shortCode }})
         </dt>
         <dd class="m-0 mt-1 flex flex-wrap items-center gap-3">
-          <span class="break-all font-qc-mono text-[15px] font-semibold text-light-primary">{{ qr().shortUrl }}</span>
+          <a
+            [href]="qr().shortUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="break-all font-qc-mono text-[15px] font-semibold text-light-primary underline-offset-4 hover:underline">
+            {{ qr().shortUrl }}
+          </a>
           <button
             type="button"
             (click)="copyShortUrlClick.emit()"

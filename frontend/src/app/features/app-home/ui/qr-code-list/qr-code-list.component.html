@@ -113,9 +113,15 @@
               </td>
               <td class="px-3 py-3.5 sm:px-4 sm:py-4">
                 <div class="inline-flex items-center gap-2">
-                  <span class="rounded-lg bg-tint-violet px-2.5 py-1 font-qc-mono text-[12px] font-medium text-light-primary">
+                  <a
+                    [href]="qr.shortUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    [title]="qr.shortUrl"
+                    (click)="$event.stopPropagation()"
+                    class="rounded-lg bg-tint-violet px-2.5 py-1 font-qc-mono text-[12px] font-medium text-light-primary no-underline transition-colors hover:bg-light-surface-variant">
                     /r/{{ qr.shortCode }}
-                  </span>
+                  </a>
                   <button
                     type="button"
                     data-action="copy"
