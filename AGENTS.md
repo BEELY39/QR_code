@@ -198,15 +198,22 @@ Plan détaillé, justification et checklist complète dans [`docs/tracking-archi
   `PUT`/`DELETE`), `DeviceResolver` borné à `1 000` entrées, exécuteur async `scanTrackingExecutor`
   borné (`maxPoolSize=2`, file `500`, `DiscardPolicy`), filtrage `HEAD`/bots. Jalon n° 6, epic #241,
   issues #238 – #240.
-- **017 — Agrégations SQL & Dynamisation des statistiques (`/app`)** : **implémentée et validée**
-  sur `feat/017-analytics-dashboard-dynamique` (issue de `dev`). Migration `V4__create_scan_daily_rollups.sql`,
-  `AnalyticsRepository` 100 % SQL `GROUP BY` + `AT TIME ZONE :tz` (zéro `findAll()` en RAM),
-  `AnalyticsService` (validation stricte `ZoneId.of(tz)`), `GET /api/analytics/overview` et
-  `GET /api/analytics/export?format=csv` (UTF-8 RGPD sans IP), `DashboardAnalyticsService` généré
-  via Angular CLI et branchement temps réel des 12 modules de `/app` (4 KPI, courbe SVG, appareils &
-  recommandation, rapport sponsor CSV/PDF avec `URL.revokeObjectURL()`, colonnes dynamiques
-  `Scans (7 j)` et `Pic horaire`). **138/138 tests Maven (`clean verify`) et 52/52 fichiers (242/242
-  tests) Vitest verts**. Jalon n° 7, epic #245, issues #242 – #244. **Reste** : fusion/push dans
-  `dev` sur accord explicite de l'utilisateur.
-- **Suite prévue** : **Sprint 018** (`Campaign`, emplacements déclarés, tags, UTM, A/B testing),
-  puis **Sprint 019** (Dockerfile JRE 21 Alpine + mesure `docker stats` Dokploy).
+- **017 — Agrégations SQL & Dynamisation des statistiques (`/app`)** : PR
+  [#246](https://github.com/BEELY39/QR_code/pull/246) **fusionnée dans `dev`** (`f234704`).
+  Migration `V4__create_scan_daily_rollups.sql`, `AnalyticsRepository` 100 % SQL `GROUP BY` +
+  `AT TIME ZONE :tz` (zéro `findAll()` en RAM), `AnalyticsService` (validation stricte `ZoneId.of(tz)`),
+  `GET /api/analytics/overview` et `GET /api/analytics/export?format=csv` (UTF-8 RGPD sans IP),
+  `DashboardAnalyticsService` généré via Angular CLI, dynamisation des 12 modules de `/app`,
+  liens courts cliquables (`QRCRAFT_PUBLIC_BASE_URL`) et accès mobile LAN (`allowedHosts` dev).
+  Jalon n° 7, epic #245, issues #242 – #244.
+- **019 — Préparation production Dokploy, Netlify, CI & conformité RGPD/LCEN** : implémentée sur
+  `feat/019-deploiement-dokploy-netlify` (PR vers `dev`). `qrcraft-api/Dockerfile` multi-stage
+  `eclipse-temurin:21-jre-alpine` non-root + `.dockerignore`, mesure réelle `docker stats`
+  (`440.7 MiB / 512 MiB`, boot 9 s → plafond recommandé **768 MiB** sur Dokploy), repli `/r/*` en
+  `302!` sur Netlify (`netlify.toml` + `_redirects`), `NODE_VERSION = "22"`, `robots.txt` protégeant
+  `/app`/`/r/`/`/api/`, suppression de l'asset orphelin, conformité RGPD/LCEN (`/confidentialite`
+  OAuth Google + `qrcraft_session` + DB-IP, `/mentions-legales` Netlify + OVH SAS), CI GitHub
+  full-stack (front + Maven `clean verify` sur `dev` et `main`), et guide
+  [`docs/dokploy-deployment.md`](docs/dokploy-deployment.md). Jalon n° 8, epic #250, issues #247 – #249.
+- **Suite prévue** : mise en production coordonnée (`dev` → `main` + Dokploy VPS OVH), puis
+  **Sprint 018** (`Campaign`, emplacements déclarés, tags, UTM, A/B testing).

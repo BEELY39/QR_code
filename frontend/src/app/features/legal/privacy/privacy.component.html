@@ -36,23 +36,35 @@
           </li>
           <li class="flex items-start gap-space-sm">
             <span class="material-symbols-outlined text-tertiary text-lg mt-0.5">check_circle</span>
-            <span>Aucun compte n'est requis, donc aucune adresse e-mail ni mot de passe de compte n'est demandé.</span>
+            <span>Le générateur public reste utilisable sans inscription : aucune donnée de QR code statique ne quitte votre navigateur.</span>
           </li>
           <li class="flex items-start gap-space-sm">
             <span class="material-symbols-outlined text-tertiary text-lg mt-0.5">check_circle</span>
-            <span>Aucun cookie publicitaire, aucun traceur de mesure d'audience, aucun profilage.</span>
+            <span>Aucun cookie publicitaire, aucun traceur de mesure d'audience, aucun profilage ni stockage d'adresse IP.</span>
           </li>
         </ul>
         <p class="font-qc-sans text-[14px] leading-[22px] text-on-surface-variant leading-relaxed mt-space-md">
-          Vérification simple : coupez votre connexion après le chargement de la page. Le générateur continue de fonctionner, y compris le téléchargement des fichiers.
+          Vérification simple : coupez votre connexion après le chargement de la page d'accueil. Le générateur statique continue de fonctionner, y compris le téléchargement des fichiers.
         </p>
+      </article>
+
+      <article class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-[rgba(31,32,70,0.05)]">
+        <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface mb-space-md">Espace connecté optionnel (QR dynamiques)</h2>
+        <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant leading-relaxed">
+          <p>
+            Si vous choisissez de créer un espace connecté via <strong class="text-on-surface">Google</strong> (base légale : exécution du service demandé), nous enregistrons sur notre serveur hébergé en France chez <strong class="text-on-surface">OVH SAS</strong> les informations strictement nécessaires à votre compte : identifiant technique Google, adresse e-mail, nom affiché, photo de profil (le cas échéant) ainsi que les réglages des QR codes que vous sauvegardez.
+          </p>
+          <p>
+            La session est maintenue pendant 7 jours par un unique <strong class="text-on-surface">cookie technique strictement nécessaire</strong> (<code class="font-qc-mono text-on-surface">qrcraft_session</code>, attributs <code class="font-qc-mono">HttpOnly</code>, <code class="font-qc-mono">Secure</code>, <code class="font-qc-mono">SameSite=Strict</code>), exempté de bandeau publicitaire conformément aux recommandations de la CNIL.
+          </p>
+        </div>
       </article>
 
       <article class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-[rgba(31,32,70,0.05)]">
         <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface mb-space-md">Ce qui transite malgré tout</h2>
         <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant leading-relaxed">
           <p>
-            <strong class="text-on-surface">L'hébergeur</strong> (Netlify) enregistre, comme tout serveur web, les requêtes techniques nécessaires à la diffusion du site : adresse IP, date, page demandée, type de navigateur. Ces journaux servent au fonctionnement et à la sécurité, pas à vous identifier.
+            <strong class="text-on-surface">Les hébergeurs</strong> (Netlify pour le site statique et OVH SAS en France pour l'API) traitent les requêtes techniques nécessaires à la diffusion et à la sécurité du service.
           </p>
           <p>
             <strong class="text-on-surface">Les polices et icônes</strong> sont chargées depuis Google Fonts. À cette occasion, votre adresse IP est transmise à Google pour servir ces fichiers.
@@ -77,7 +89,7 @@
       <article class="bg-surface-container-lowest rounded-3xl p-6 sm:p-8 border border-[rgba(31,32,70,0.05)]">
         <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface mb-space-md">Vos droits &amp; contact</h2>
         <p class="font-qc-sans text-[14px] leading-[22px] text-on-surface-variant leading-relaxed">
-          Le RGPD vous donne un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité. En pratique, QRCraft ne détenant aucune donnée personnelle vous concernant, il n'y a rien à extraire ni à supprimer de notre côté. Pour toute question, écrivez à
+          Le RGPD vous donne un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité sur les données de votre compte. Pour exercer vos droits ou demander la suppression définitive de votre compte (entraînant l'effacement en cascade de vos QR codes et statistiques associés), écrivez à
           <a class="text-primary hover:underline font-medium" [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>.
           Vous pouvez également saisir la CNIL (www.cnil.fr).
         </p>

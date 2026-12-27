@@ -1,0 +1,11 @@
+target/
+.git/
+.gitignore
+.idea/
+.vscode/
+compose.yaml
+README.md
+*.log
+*.mmdb
+.env
+.env.*

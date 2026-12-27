@@ -31,4 +31,11 @@ describe('LegalNoticeComponent', () => {
     expect(el.querySelector('app-navbar')).toBeTruthy();
     expect(el.querySelector('app-footer')).toBeTruthy();
   });
+
+  it('devrait mentionner les deux hébergeurs (Netlify pour le site et OVH SAS pour l’API)', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const hostingText = el.querySelector('#hebergement')?.textContent ?? '';
+    expect(hostingText).toContain('Netlify, Inc.');
+    expect(hostingText).toContain('OVH SAS');
+  });
 });

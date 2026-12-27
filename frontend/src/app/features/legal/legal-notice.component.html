@@ -123,14 +123,25 @@
             <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">Hébergement</h2>
           </div>
           <p class="font-qc-sans text-[14px] leading-[22px] text-on-surface-variant leading-relaxed mb-space-md">
-            Le site est hébergé par :
+            Le site et son API sont hébergés par :
           </p>
-          <div class="bg-surface-container-low rounded-2xl p-space-md flex flex-col gap-space-xs font-qc-sans text-[14px] leading-[22px] text-on-surface">
-            <span class="font-semibold">{{ identity.hostName }}</span>
-            <span class="text-on-surface-variant">{{ identity.hostAddress }}</span>
-            <a [href]="identity.hostContact" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline font-medium mt-space-xs">
-              {{ identity.hostContact }}
-            </a>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+            <div class="bg-surface-container-low rounded-2xl p-space-md flex flex-col gap-space-xs font-qc-sans text-[14px] leading-[22px] text-on-surface">
+              <span class="font-qc-sans font-extrabold text-[11px] leading-[14px] tracking-[0.06em] text-on-surface-variant uppercase">Site web statique</span>
+              <span class="font-semibold">{{ identity.hostName }}</span>
+              <span class="text-on-surface-variant">{{ identity.hostAddress }}</span>
+              <a [href]="identity.hostContact" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline font-medium mt-space-xs">
+                {{ identity.hostContact }}
+              </a>
+            </div>
+            <div class="bg-surface-container-low rounded-2xl p-space-md flex flex-col gap-space-xs font-qc-sans text-[14px] leading-[22px] text-on-surface">
+              <span class="font-qc-sans font-extrabold text-[11px] leading-[14px] tracking-[0.06em] text-on-surface-variant uppercase">API &amp; base de données</span>
+              <span class="font-semibold">{{ identity.apiHostName }}</span>
+              <span class="text-on-surface-variant">{{ identity.apiHostAddress }}</span>
+              <a [href]="identity.apiHostContact" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline font-medium mt-space-xs">
+                {{ identity.apiHostContact }}
+              </a>
+            </div>
           </div>
         </article>
 

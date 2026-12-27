@@ -17,14 +17,14 @@ import { SITE_URL } from '../../../core/constants/site.constant';
   templateUrl: './privacy.component.html',
 })
 export class PrivacyComponent {
-  protected readonly lastUpdate = '22 septembre 2026';
+  protected readonly lastUpdate = '27 décembre 2026';
   protected readonly contactEmail = 'dn.services.web@gmail.com';
 
   constructor() {
     inject(SeoService).updatePageSeo({
-      title: 'Confidentialité — vos données ne quittent pas votre navigateur | QRCraft',
+      title: 'Confidentialité & RGPD — QRCraft',
       description:
-        "Politique de confidentialité de QRCraft : les QR codes sont générés localement dans votre navigateur, sans compte, sans cookie publicitaire et sans envoi de vos contenus sur un serveur.",
+        "Politique de confidentialité de QRCraft : génération statique 100 % navigateur sans compte, espace connecté Google optionnel sur serveur OVH en France, et statistiques de scan RGPD sans stockage d'adresse IP.",
       canonicalUrl: `${SITE_URL}/confidentialite/`,
       keywords: ['confidentialité qr code', 'qr code sans cookie', 'générateur qr code rgpd'],
       robots: 'index, follow',
