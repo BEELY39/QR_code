@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - dev
   pull_request:
     branches:
       - main
+      - dev
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -14,7 +16,7 @@ concurrency:
 
 jobs:
   quality-gate:
-    name: Quality Gate (Lint, Test, Build)
+    name: Frontend Quality Gate (Lint, Test, Build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,3 +44,25 @@ jobs:
 
       - name: Build Application (Production SSG)
         run: npm run build
+
+  backend-quality-gate:
+    name: Backend Quality Gate (Maven Verify & Testcontainers)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: qrcraft-api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+          cache-dependency-path: qrcraft-api/pom.xml
+
+      - name: Build & Run Unit/Integration Tests
+        run: chmod +x mvnw && ./mvnw -B clean verify

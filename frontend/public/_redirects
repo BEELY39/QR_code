@@ -1,6 +1,9 @@
 # Redirection 301 permanente vers le domaine officiel de marque
 https://qrcraft-generation.netlify.app/*    https://qrcode-craft.fr/:splat    301!
 
+# Repli des liens courts /r/{shortCode} vers l'API (302 preserve la vraie IP client pour GeoIP)
+/r/*      https://api.qrcode-craft.fr/r/:splat   302!
+
 # Espace connecte : rendu dans le navigateur (non pre-rendu), donc servi par index.csr.html en 200.
 # Doit preceder la regle 404 ci-dessous (Netlify applique ce fichier avant netlify.toml).
 /app      /index.csr.html   200

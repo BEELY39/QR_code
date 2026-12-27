@@ -106,4 +106,4 @@ Découper le Sprint 016 en **3 tickets séquentiels**, chacun validé par `./mvn
 - [X] Cache `redirect-rules` stocke uniquement un `record` léger et est invalidé sur `PUT`/`DELETE`.
 - [X] Pool async borné (`<= 2` threads + `DiscardPolicy`) vérifié, aucun `HttpServletRequest` passé en async.
 - [X] Tests verts sur `302`, bots ignorés, `HEAD` ignorés et zéro IP en base/logs (130 tests `.\mvnw.cmd clean verify` verts).
-- [ ] Mesure mémoire réelle (`docker stats`) effectuée pour arbitrer entre 512 Mo et 768 Mo sur Dokploy.
+- [X] Mesure mémoire réelle (`docker stats`) effectuée sur l'image `qrcraft-api/Dockerfile` : **`440.7 MiB / 512 MiB` (86,07 %, boot 9 s, non-root `app`, sans `.mmdb`)** → arbitrage acté à **`768 MiB`** sur Dokploy (voir `docs/dokploy-deployment.md`).
