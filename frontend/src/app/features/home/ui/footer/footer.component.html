@@ -1,20 +1,25 @@
-<footer class="bg-qc-ink px-4 pb-7 pt-9 text-qc-on-dark-muted dk:px-8 dk:pb-10 dk:pt-18">
-  <div class="mx-auto flex w-full max-w-qc flex-col gap-5 dk:gap-12">
+<footer class="bg-hero-deep px-6 pb-8 pt-10 text-dark-on-surface-variant dk:pb-12 dk:pt-14">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 dk:gap-10">
 
     <!-- Desktop : quatre colonnes -->
     <div class="hidden gap-10 dk:grid dk:grid-cols-4">
-      <div class="flex flex-col gap-3.5">
-        <span class="font-qc-display text-[20px] font-bold text-white">QRCraft</span>
-        <p class="text-[14px] leading-[1.6]">{{ content().tagline }}</p>
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-8 w-8 items-center justify-center rounded-qc-sm bg-brand-violet text-white">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_2</span>
+          </span>
+          <span class="font-qc-display text-[20px] font-bold text-dark-on-surface">QRCraft</span>
+        </div>
+        <p class="m-0 text-[14px] leading-[1.6] text-dark-on-surface-variant">{{ content().tagline }}</p>
       </div>
       @for (column of content().columns; track column.title) {
         <div class="flex flex-col gap-2.5 text-[14px]">
-          <strong class="mb-1 text-white">{{ column.title }}</strong>
+          <strong class="mb-1 text-dark-on-surface">{{ column.title }}</strong>
           @for (link of column.links; track link.label) {
             @if (link.isRoute) {
-              <a [routerLink]="link.href" class="text-qc-on-dark-muted no-underline hover:text-white">{{ link.label }}</a>
+              <a [routerLink]="link.href" class="text-dark-on-surface-variant no-underline transition-colors hover:text-dark-on-surface">{{ link.label }}</a>
             } @else {
-              <a [href]="link.href" class="text-qc-on-dark-muted no-underline hover:text-white">{{ link.label }}</a>
+              <a [href]="link.href" class="text-dark-on-surface-variant no-underline transition-colors hover:text-dark-on-surface">{{ link.label }}</a>
             }
           }
         </div>
@@ -23,19 +28,19 @@
 
     <!-- Mobile : bloc de marque + liens compacts -->
     <div class="flex flex-col gap-5 dk:hidden">
-      <span class="font-qc-display text-[18px] font-bold text-white">QRCraft</span>
+      <span class="font-qc-display text-[18px] font-bold text-dark-on-surface">QRCraft</span>
       <div class="grid grid-cols-2 gap-3 text-[14px]">
         @for (link of content().mobileLinks; track link.label) {
           @if (link.isRoute) {
-            <a [id]="link.id ?? null" [routerLink]="link.href" class="text-qc-on-dark-muted no-underline">{{ link.label }}</a>
+            <a [id]="link.id ?? null" [routerLink]="link.href" class="text-dark-on-surface-variant no-underline hover:text-dark-on-surface">{{ link.label }}</a>
           } @else {
-            <a [id]="link.id ?? null" [href]="link.href" class="text-qc-on-dark-muted no-underline">{{ link.label }}</a>
+            <a [id]="link.id ?? null" [href]="link.href" class="text-dark-on-surface-variant no-underline hover:text-dark-on-surface">{{ link.label }}</a>
           }
         }
       </div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-qc-ink-line-soft pt-4 text-[12px] dk:pt-6 dk:text-[13px]">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-dark-outline-variant/40 pt-5 text-[12px] dk:text-[13px]">
       <span>{{ content().copyright }}</span>
       <span class="hidden dk:inline">{{ content().madeIn }}</span>
     </div>

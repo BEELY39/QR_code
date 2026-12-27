@@ -1,0 +1,96 @@
+<div class="relative flex min-h-screen flex-col overflow-hidden bg-light-surface font-qc-sans text-light-on-surface">
+
+  <!-- Fond atmosphérique sombre-vers-brume (maquette Stitch Connexion) -->
+  <app-organic-wave variant="auth-backdrop" />
+
+  <!-- En-tête minimal -->
+  <header class="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-6">
+    <a routerLink="/" class="inline-flex items-center gap-2.5 rounded-qc-sm text-dark-on-surface no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+      <span class="flex h-9 w-9 items-center justify-center rounded-qc-md bg-brand-violet text-white">
+        <qc-icon name="qr-grid" [size]="18" />
+      </span>
+      <span class="font-qc-display text-[20px] font-bold tracking-[-0.02em] text-dark-on-surface">QRCraft</span>
+    </a>
+
+    <a
+      routerLink="/"
+      fragment="studio"
+      class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[14px] font-semibold text-dark-on-surface-variant no-underline transition-colors hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+      <span>Retour au studio</span>
+    </a>
+  </header>
+
+  <!-- Carte d'authentification centrée (Google uniquement — 0 champ e-mail/mot de passe) -->
+  <main class="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-6 sm:px-6 sm:py-8">
+    <section
+      aria-labelledby="login-heading"
+      class="flex w-full max-w-md flex-col gap-5 rounded-[24px] border border-light-outline-variant bg-white p-6 shadow-2xl sm:gap-6 sm:rounded-[28px] sm:p-8">
+
+      <div class="flex flex-col gap-2 text-center">
+        <h1
+          id="login-heading"
+          class="m-0 font-qc-display text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-light-on-surface md:text-[34px]">
+          {{ isSignup() ? 'Créer votre compte' : 'Se connecter' }}
+        </h1>
+        <p class="m-0 text-[15px] leading-[1.5] text-light-on-surface-variant">
+          @if (isSignup()) {
+            Gratuit. Débloquez les QR codes dynamiques, vos campagnes et vos statistiques de scan.
+          } @else {
+            Bon retour sur QRCraft. Retrouvez vos QR codes dynamiques, vos campagnes et vos statistiques de scan.
+          }
+        </p>
+      </div>
+
+      @if (googleConfigured) {
+        <div class="flex min-h-[52px] items-center justify-center" [attr.aria-busy]="busy()">
+          @defer (on immediate) {
+            <asl-google-signin-button
+              type="standard"
+              size="large"
+              shape="pill"
+              theme="outline"
+              locale="fr"
+              [text]="isSignup() ? 'signup_with' : 'signin_with'"
+            />
+          } @placeholder {
+            <span class="flex h-[52px] w-full items-center justify-center rounded-full border border-light-outline-variant bg-light-surface-container-low text-[14px] font-semibold text-light-on-surface-variant">
+              Chargement de Google…
+            </span>
+          }
+        </div>
+      } @else {
+        <p class="m-0 rounded-qc-md border border-light-outline-variant bg-light-surface-container-low px-4 py-3 text-center text-[14px] text-light-on-surface-variant">
+          Connexion Google non configurée.
+        </p>
+      }
+
+      @if (errorMessage(); as message) {
+        <p role="alert" class="m-0 rounded-qc-md bg-qc-warning-bg px-4 py-3 text-center text-[14px] font-medium text-qc-warning">
+          {{ message }}
+        </p>
+      }
+
+      <div class="rounded-2xl bg-light-surface-container-low px-4 py-3 text-center text-[13px] leading-[1.55] text-light-on-surface-variant">
+        {{ isSignup() ? 'En créant un compte' : 'En vous connectant' }}, vous acceptez les
+        <a routerLink="/mentions-legales" class="font-semibold text-light-primary hover:underline">conditions d’utilisation</a>
+        et la
+        <a routerLink="/confidentialite" class="font-semibold text-light-primary hover:underline">politique de confidentialité</a>.
+      </div>
+
+      <p class="m-0 border-t border-light-outline-variant pt-4 text-center text-[15px] text-light-on-surface-variant">
+        @if (isSignup()) {
+          Déjà un compte ?
+          <a routerLink="/connexion" class="ml-1 font-semibold text-light-primary hover:underline">Se connecter</a>
+        } @else {
+          Pas encore de compte ?
+          <a routerLink="/inscription" class="ml-1 font-semibold text-light-primary hover:underline">Créer un compte gratuit</a>
+        }
+      </p>
+    </section>
+
+    <p class="mt-6 text-center text-[12px] font-medium text-light-on-surface-variant">
+      Connexion chiffrée · Conforme RGPD · Sans engagement
+    </p>
+  </main>
+</div>

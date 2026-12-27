@@ -1,0 +1,124 @@
+@if (mobileOpen()) {
+  <div
+    class="fixed inset-0 z-40 bg-black/50 lg:hidden"
+    aria-hidden="true"
+    (click)="closeMobileClick.emit()">
+  </div>
+}
+
+<aside
+  id="app-sidebar"
+  class="flex-col justify-between border-r border-dark-outline-variant bg-gradient-to-b from-hero-deep via-hero-deep to-wave-step-1 p-6 text-dark-on-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0"
+  [class]="mobileOpen() ? 'fixed inset-y-0 left-0 z-50 flex w-64 shadow-2xl' : 'hidden'">
+
+  <div class="flex flex-col gap-8">
+    <div class="flex items-center justify-between gap-2">
+      <a
+        routerLink="/"
+        class="inline-flex items-center gap-2.5 rounded-qc-sm text-dark-on-surface no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+        <span class="flex h-9 w-9 items-center justify-center rounded-qc-md bg-brand-violet text-white">
+          <qc-icon name="qr-grid" [size]="18" />
+        </span>
+        <span class="font-qc-display text-[20px] font-bold tracking-[-0.02em] text-dark-on-surface">QRCraft</span>
+      </a>
+
+      @if (mobileOpen()) {
+        <button
+          type="button"
+          aria-label="Fermer le menu"
+          (click)="closeMobileClick.emit()"
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface lg:hidden">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      }
+    </div>
+
+    <nav aria-label="Menu principal" class="flex flex-col gap-1">
+      <button
+        type="button"
+        data-nav="dashboard"
+        [attr.aria-current]="activeSection() === 'dashboard' ? 'page' : null"
+        (click)="navigateClick.emit('dashboard'); closeMobileClick.emit()"
+        class="flex w-full cursor-pointer items-center gap-2.5 rounded-qc-md px-4 py-2.5 text-left text-[14px] font-semibold transition-colors"
+        [class]="activeSection() === 'dashboard' ? 'bg-brand-violet text-white' : 'text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface'">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">analytics</span>
+        <span>Tableau de bord</span>
+      </button>
+
+      <button
+        type="button"
+        data-nav="create"
+        [attr.aria-current]="activeSection() === 'create' ? 'page' : null"
+        (click)="navigateClick.emit('create'); closeMobileClick.emit()"
+        class="flex w-full cursor-pointer items-center gap-2.5 rounded-qc-md px-4 py-2.5 text-left text-[14px] font-semibold transition-colors"
+        [class]="activeSection() === 'create' ? 'bg-brand-violet text-white' : 'text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface'">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_box</span>
+        <span>Créer un QR code</span>
+      </button>
+
+      <button
+        type="button"
+        data-nav="qrcodes"
+        [attr.aria-current]="activeSection() === 'qrcodes' ? 'page' : null"
+        (click)="navigateClick.emit('qrcodes'); closeMobileClick.emit()"
+        class="flex w-full cursor-pointer items-center gap-2.5 rounded-qc-md px-4 py-2.5 text-left text-[14px] font-semibold transition-colors"
+        [class]="activeSection() === 'qrcodes' ? 'bg-brand-violet text-white' : 'text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface'">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">qr_code_2</span>
+        <span>Mes QR codes</span>
+      </button>
+
+      <button
+        type="button"
+        data-nav="horaires"
+        [attr.aria-current]="activeSection() === 'horaires' ? 'page' : null"
+        (click)="navigateClick.emit('horaires'); closeMobileClick.emit()"
+        class="flex w-full cursor-pointer items-center gap-2.5 rounded-qc-md px-4 py-2.5 text-left text-[14px] font-semibold transition-colors"
+        [class]="activeSection() === 'horaires' ? 'bg-brand-violet text-white' : 'text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface'">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">schedule</span>
+        <span>Heures de pointe</span>
+      </button>
+
+      <a
+        routerLink="/"
+        fragment="studio"
+        class="flex w-full items-center gap-2.5 rounded-qc-md px-4 py-2.5 text-[14px] font-semibold text-dark-on-surface-variant no-underline transition-colors hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+        <span>Studio public</span>
+      </a>
+    </nav>
+  </div>
+
+  @if (user(); as current) {
+    <div class="flex items-center justify-between gap-2 border-t border-dark-outline-variant pt-5">
+      <div class="flex min-w-0 items-center gap-2.5">
+        @if (current.pictureUrl) {
+          <img
+            [src]="current.pictureUrl"
+            alt=""
+            width="36"
+            height="36"
+            referrerpolicy="no-referrer"
+            class="h-9 w-9 shrink-0 rounded-full object-cover" />
+        } @else {
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-dark-outline-variant bg-dark-surface-container-high font-qc-display text-[14px] font-bold text-dark-primary">
+            {{ initial(current.displayName) }}
+          </div>
+        }
+        <div class="min-w-0">
+          <p class="m-0 truncate text-[14px] font-semibold text-dark-on-surface">{{ current.displayName }}</p>
+          <p class="m-0 truncate text-[12px] text-dark-on-surface-variant">Compte QRCraft</p>
+        </div>
+      </div>
+
+      <button
+        id="app-logout-button"
+        type="button"
+        aria-label="Se déconnecter"
+        title="Se déconnecter"
+        (click)="logoutClick.emit()"
+        class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-dark-on-surface-variant transition-colors hover:bg-dark-surface-container-high hover:text-dark-on-surface">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+      </button>
+    </div>
+  }
+</aside>

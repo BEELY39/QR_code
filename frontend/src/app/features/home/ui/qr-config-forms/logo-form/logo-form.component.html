@@ -59,7 +59,7 @@
       (dragover)="onDragOver($event)"
       (dragleave)="onDragLeave($event)"
       (drop)="onDrop($event)"
-      class="relative flex flex-col items-center justify-center p-8 rounded-qc-card border-2 border-dashed transition-all duration-200 text-center cursor-pointer group"
+      class="relative flex flex-col items-center justify-center p-5 sm:p-7 rounded-qc-card border-2 border-dashed transition-all duration-200 text-center cursor-pointer group"
       [class.border-qc-accent]="isDragging()"
       [class.bg-qc-accent/5]="isDragging()"
       [class.border-qc-input-line]="!isDragging()"

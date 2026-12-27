@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { NavbarComponent } from './ui/navbar/navbar.component';
+import { SiteHeaderComponent } from '../../shared/layout/site-header/site-header.component';
 import { HeroSectionComponent } from './ui/hero-section/hero-section.component';
 import { UseCasesStripComponent } from './ui/use-cases-strip/use-cases-strip.component';
 import { StaticVsDynamicComponent } from './ui/static-vs-dynamic/static-vs-dynamic.component';
@@ -12,6 +12,7 @@ import { PrivacyNoteComponent } from './ui/privacy-note/privacy-note.component';
 import { FaqSectionComponent } from './ui/faq-section/faq-section.component';
 import { CtaBannerComponent } from './ui/cta-banner/cta-banner.component';
 import { FooterComponent } from './ui/footer/footer.component';
+import { OrganicWaveComponent } from '../../shared/ui/organic-wave/organic-wave.component';
 import { QrSimulatorService } from './data-access/qr-simulator.service';
 import { SeoService } from '../../core/services/seo.service';
 import { SITE_URL } from '../../core/constants/site.constant';
@@ -26,7 +27,7 @@ import { LANDING_FAQ_IDS, selectFaqItems } from '../../core/constants/faq.consta
   selector: 'app-home',
   standalone: true,
   imports: [
-    NavbarComponent,
+    SiteHeaderComponent,
     HeroSectionComponent,
     UseCasesStripComponent,
     StaticVsDynamicComponent,
@@ -39,6 +40,7 @@ import { LANDING_FAQ_IDS, selectFaqItems } from '../../core/constants/faq.consta
     FaqSectionComponent,
     CtaBannerComponent,
     FooterComponent,
+    OrganicWaveComponent,
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',

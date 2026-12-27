@@ -1,7 +1,7 @@
 import { ViewportScroller } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NavbarComponent } from '../home/ui/navbar/navbar.component';
+import { SiteHeaderComponent } from '../../shared/layout/site-header/site-header.component';
 import { FooterComponent } from '../home/ui/footer/footer.component';
 import { SeoService } from '../../core/services/seo.service';
 import { SITE_URL } from '../../core/constants/site.constant';
@@ -20,11 +20,14 @@ interface LegalIdentity {
   readonly hostName: string;
   readonly hostAddress: string;
   readonly hostContact: string;
+  readonly apiHostName: string;
+  readonly apiHostAddress: string;
+  readonly apiHostContact: string;
 }
 
 /**
  * Informations légales réelles de l'éditeur (DN Service / Daniel MOURANA)
- * et de l'hébergeur (Netlify, Inc.) conformément à l'art. 6-III de la LCEN.
+ * et des hébergeurs (Netlify, Inc. et OVH SAS) conformément à l'art. 6-III de la LCEN.
  */
 const LEGAL_IDENTITY: LegalIdentity = {
   editorName: 'DN Service — Daniel MOURANA',
@@ -40,6 +43,9 @@ const LEGAL_IDENTITY: LegalIdentity = {
   hostName: 'Netlify, Inc.',
   hostAddress: '44 Montgomery Street, Suite 300, San Francisco, CA 94104, USA',
   hostContact: 'https://www.netlify.com',
+  apiHostName: 'OVH SAS',
+  apiHostAddress: '2 rue Kellermann, 59100 Roubaix, France',
+  apiHostContact: 'https://www.ovhcloud.com',
 };
 
 interface LegalSection {
@@ -51,13 +57,13 @@ interface LegalSection {
 @Component({
   selector: 'app-legal-notice',
   standalone: true,
-  imports: [RouterLink, NavbarComponent, FooterComponent],
+  imports: [RouterLink, SiteHeaderComponent, FooterComponent],
   templateUrl: './legal-notice.component.html',
   styleUrl: './legal-notice.component.css',
 })
 export class LegalNoticeComponent {
   protected readonly identity = LEGAL_IDENTITY;
-  protected readonly lastUpdate = '20 septembre 2026';
+  protected readonly lastUpdate = '27 décembre 2026';
 
   protected readonly sections: LegalSection[] = [
     { id: 'editeur', icon: 'badge', title: 'Éditeur du site' },

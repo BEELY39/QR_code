@@ -1,0 +1,399 @@
+<div class="flex min-h-screen flex-col bg-light-surface font-qc-sans text-light-on-surface">
+
+  <!-- Barre supérieure sombre plein cadre (sans sidebar — nouvelle maquette analytique Stitch) -->
+  <app-app-topbar
+    [user]="auth.user()"
+    [activeTab]="activeTopbarTab()"
+    [qrOptions]="topbarQrOptions()"
+    [selectedQrId]="selectedAnalyticsQrId()"
+    (tabChange)="handleTopbarTab($event)"
+    (qrSelect)="handleQrSelection($event)"
+    (logoutClick)="auth.logout()" />
+
+  @if (auth.user(); as user) {
+    <!-- En-tête blanc contextuel (Analytique ou Studio) -->
+    <header class="border-b border-light-outline-variant bg-white px-4 py-3.5 sm:px-6 md:px-8 md:py-4">
+      <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 md:gap-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="m-0 font-qc-display text-[20px] font-bold tracking-[-0.02em] text-light-on-surface sm:text-[24px]">
+              @if (viewState().kind === 'create' || viewState().kind === 'edit') {
+                Studio de génération QR · Bonjour, {{ user.displayName }}
+              } @else {
+                Suivi &amp; analytique · Bonjour, {{ user.displayName }}
+              }
+            </h1>
+            @if (viewState().kind === 'list') {
+              <span
+                id="active-qr-badge"
+                class="rounded-full bg-tint-violet px-2.5 py-0.5 font-qc-mono text-[12px] font-semibold text-light-primary">
+                {{ activeAnalytics().badge }}
+              </span>
+            }
+          </div>
+          <p id="active-qr-subtitle" class="m-0 mt-0.5 hidden text-[13px] text-light-on-surface-variant sm:block">
+            @if (viewState().kind === 'create' || viewState().kind === 'edit') {
+              Personnalisez et enregistrez votre QR code sous une clé courte immuable
+            } @else {
+              {{ activeAnalytics().subtitle }}
+            }
+          </p>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-2">
+          @if (viewState().kind === 'list' || viewState().kind === 'detail') {
+            <button
+              type="button"
+              aria-label="Actualiser les statistiques"
+              title="Actualiser les statistiques"
+              (click)="refreshDashboard()"
+              class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-light-outline-variant bg-white text-light-on-surface-variant transition-colors hover:bg-light-surface-container hover:text-light-on-surface">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+            </button>
+            <button
+              id="header-export-btn"
+              type="button"
+              (click)="handleReportExport('pdf')"
+              class="hidden cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-light-outline-variant bg-white px-4 py-2 text-[13px] font-semibold text-light-on-surface transition-colors hover:bg-light-surface-container sm:inline-flex">
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">picture_as_pdf</span>
+              <span>Exporter PDF</span>
+            </button>
+            <button
+              id="dashboard-create-qr-btn"
+              type="button"
+              (click)="openCreate()"
+              class="inline-flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-light-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-violet sm:px-5 sm:py-2.5 sm:text-[14px]">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+              <span>Nouveau QR code</span>
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="backToList()"
+              class="cursor-pointer rounded-full border border-light-outline-variant bg-white px-4 py-2 text-[13px] font-semibold text-light-on-surface-variant transition-colors hover:bg-light-surface-container sm:text-[14px]">
+              Annuler
+            </button>
+            <button
+              id="qr-save-btn"
+              type="button"
+              [disabled]="saving()"
+              (click)="saveEditor()"
+              class="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-light-primary px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-brand-violet disabled:opacity-50 sm:px-5 sm:py-2.5 sm:text-[14px]">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+              <span>
+                @if (saving()) {
+                  Enregistrement…
+                } @else if (viewState().kind === 'edit') {
+                  Enregistrer les modifications
+                } @else {
+                  Enregistrer le QR
+                }
+              </span>
+            </button>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 md:gap-7 md:px-8 md:py-8">
+      @if (newAccount()) {
+        <p role="status" class="m-0 rounded-2xl bg-tint-mint px-4 py-3 text-[14px] font-semibold text-light-secondary">
+          Votre compte QRCraft vient d’être créé. Bienvenue !
+        </p>
+      }
+
+      @if (feedbackMessage(); as feedback) {
+        <p class="m-0 rounded-2xl bg-tint-mint px-4 py-3 text-[14px] font-semibold text-light-secondary">
+          {{ feedback }}
+        </p>
+      }
+
+      @if (actionError(); as error) {
+        <p role="alert" class="m-0 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[14px] font-semibold text-red-700">
+          {{ error }}
+        </p>
+      }
+
+      <!-- Contenu principal piloté par union discriminée DashboardViewState -->
+      @switch (viewState().kind) {
+        @case ('list') {
+          @if (analyticsState(); as anState) {
+            @if (anState.kind === 'error') {
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-medium text-amber-900">
+                <span>{{ anState.message }}</span>
+                <button
+                  type="button"
+                  (click)="loadAnalytics()"
+                  class="cursor-pointer rounded-full border border-amber-300 bg-white px-3 py-1 text-[12px] font-semibold text-amber-900">
+                  Réessayer
+                </button>
+              </div>
+            }
+          }
+
+          <!-- 1. Rangée de 4 KPI analytiques temps réel (carte 1 dégradé violet + 3 cartes blanches élevées) -->
+          <section aria-label="Indicateurs clés" class="grid grid-cols-2 items-stretch gap-3 sm:gap-4 lg:grid-cols-4">
+            <article class="flex flex-col justify-between gap-2 rounded-[20px] bg-gradient-to-br from-brand-violet to-light-primary p-4 text-white shadow-md sm:p-6">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-light-on-primary-container sm:text-[12px]">Scans totaux {{ periodKpiSuffix() }}</span>
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
+                  <span class="material-symbols-outlined text-[18px] text-white" aria-hidden="true">qr_code_scanner</span>
+                </span>
+              </div>
+              <p id="kpi-total-scans" class="m-0 font-qc-mono text-[26px] font-bold leading-tight tabular-nums text-white sm:text-[34px]">
+                {{ activeAnalytics().scansLabel }}
+              </p>
+              <span id="kpi-trend" class="text-[11px] font-medium text-light-on-primary-container sm:text-[12px]">
+                {{ activeAnalytics().trendLabel }}
+              </span>
+            </article>
+
+            <article class="flex flex-col justify-between gap-2 rounded-[20px] border border-light-outline-variant bg-white p-4 shadow-sm sm:p-6">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-light-on-surface-variant sm:text-[12px]">Meilleur créneau</span>
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tint-coral">
+                  <span class="material-symbols-outlined text-[18px] text-brand-coral" aria-hidden="true">schedule</span>
+                </span>
+              </div>
+              <p id="kpi-peak-hour" class="m-0 whitespace-nowrap font-qc-mono text-[19px] font-bold leading-tight tabular-nums text-light-on-surface sm:text-[24px]">
+                {{ activeAnalytics().peakRange }}
+              </p>
+              <span id="kpi-peak-note" class="text-[11px] font-medium text-light-tertiary sm:text-[12px]">
+                {{ activeAnalytics().peakNote }}
+              </span>
+            </article>
+
+            <article class="flex flex-col justify-between gap-2 rounded-[20px] border border-light-outline-variant bg-white p-4 shadow-sm sm:p-6">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-light-on-surface-variant sm:text-[12px]">Part mobile</span>
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tint-mint">
+                  <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">smartphone</span>
+                </span>
+              </div>
+              <p id="kpi-mobile-share" class="m-0 font-qc-mono text-[26px] font-bold leading-tight tabular-nums text-light-on-surface sm:text-[34px]">
+                {{ activeAnalytics().mobileShareLabel }}
+              </p>
+              <span id="kpi-os-split" class="text-[11px] font-medium text-light-secondary sm:text-[12px]">
+                {{ activeAnalytics().osSplitLabel }}
+              </span>
+            </article>
+
+            <article class="flex flex-col justify-between gap-2 rounded-[20px] border border-light-outline-variant bg-white p-4 shadow-sm sm:p-6">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-light-on-surface-variant sm:text-[12px]">Audience principale</span>
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tint-cyan">
+                  <span class="material-symbols-outlined text-[18px] text-brand-cyan" aria-hidden="true">public</span>
+                </span>
+              </div>
+              <p id="kpi-top-country" class="m-0 truncate font-qc-display text-[17px] font-bold text-light-on-surface sm:text-[20px]">
+                {{ activeAnalytics().topCountryLabel }}
+              </p>
+              <span id="kpi-country-sub" class="font-qc-mono text-[11px] font-medium tabular-nums text-light-primary sm:text-[12px]">
+                {{ activeAnalytics().countryBreakdownLabel }}
+              </span>
+            </article>
+          </section>
+
+          <!-- 2. Courbe interactive des scans temps réel (Par heure / Après publication + 7j / 30j / Tout) -->
+          <app-analytics-curve-card
+            [snapshot]="activeAnalytics()"
+            [liveData]="true"
+            (periodChange)="handlePeriodChange($event)" />
+
+          <!-- 3. Appareils & recommandation + Rapport sponsor prêt à envoyer -->
+          <app-analytics-insights-row
+            [snapshot]="activeAnalytics()"
+            [exportStatus]="reportExportStatus()"
+            (exportClick)="handleReportExport($event)" />
+
+          <!-- 4. Table réelle de tous vos QR codes générés (CRUD PostgreSQL) -->
+          @switch (listState().kind) {
+            @case ('loading') {
+              <p class="m-0 text-[15px] text-light-on-surface-variant">Chargement de vos QR codes…</p>
+            }
+            @case ('error') {
+              @if (listState(); as errState) {
+                @if (errState.kind === 'error') {
+                  <div class="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-red-200 bg-red-50 p-5">
+                    <p class="m-0 text-[14px] text-red-700">{{ errState.message }}</p>
+                    <button
+                      type="button"
+                      (click)="loadPage(0)"
+                      class="cursor-pointer rounded-full border border-red-300 bg-white px-4 py-2 text-[13px] font-semibold text-red-700">
+                      Réessayer
+                    </button>
+                  </div>
+                }
+              }
+            }
+            @case ('ready') {
+              @if (listState(); as readyState) {
+                @if (readyState.kind === 'ready') {
+                  <app-qr-code-list
+                    [page]="readyState.page"
+                    [copiedId]="copiedQrId()"
+                    [selectedId]="selectedAnalyticsQrId()"
+                    [qrStats]="qrStatsMap()"
+                    (createClick)="openCreate()"
+                    (selectRowClick)="handleQrSelection($event.id)"
+                    (viewClick)="openDetail($event)"
+                    (editClick)="openEdit($event)"
+                    (deleteClick)="requestDelete($event)"
+                    (copyShortUrlClick)="copyShortUrl($event)"
+                    (pageChange)="loadPage($event)" />
+                }
+              }
+            }
+          }
+        }
+
+        @case ('detail') {
+          @if (viewState(); as currentView) {
+            @if (currentView.kind === 'detail') {
+              <app-qr-code-detail
+                [qr]="currentView.qr"
+                [svgMarkup]="editor.qrSvgMarkup()"
+                [copied]="copiedQrId() === currentView.qr.id"
+                (backClick)="backToList()"
+                (editClick)="openEdit(currentView.qr)"
+                (deleteClick)="requestDelete(currentView.qr)"
+                (copyShortUrlClick)="copyShortUrl(currentView.qr)"
+                (downloadSvgClick)="editor.downloadSvg()"
+                (downloadPngClick)="editor.downloadPng()" />
+            }
+          }
+        }
+
+        @case ('create') {
+          <div class="flex flex-col gap-5">
+            <section class="flex flex-col gap-4 rounded-[20px] border border-light-outline-variant bg-white p-5 shadow-sm sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 class="m-0 font-qc-display text-[18px] font-bold text-light-on-surface">1. Identification du QR code</h2>
+                <span class="rounded-full bg-tint-mint px-3 py-1 text-[12px] font-semibold text-light-secondary">
+                  Clé courte /r/xxxxxxxx générée automatiquement
+                </span>
+              </div>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-[14px] font-semibold text-light-on-surface">Nom du QR code (libellé)</span>
+                <input
+                  id="qr-label-input"
+                  type="text"
+                  maxlength="120"
+                  placeholder="Ex. Menu terrasse, Affiche gare Part-Dieu, Wi-Fi salle…"
+                  [value]="editor.label()"
+                  (input)="onLabelInput($event)"
+                  class="w-full rounded-qc-md border border-light-outline-variant bg-light-surface-container-low px-4 py-2.5 text-[15px] text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary" />
+              </label>
+            </section>
+
+            <app-simulator-section
+              [embedded]="true"
+              [mode]="editor.mode()"
+              [rawValue]="editor.rawValue()"
+              [palettes]="editor.palettes()"
+              [selectedPalette]="editor.selectedPalette()"
+              [bottomText]="editor.bottomText()"
+              [displayUrl]="editor.displayUrl()"
+              [qrSvgMarkup]="editor.qrSvgMarkup()"
+              [isGenerating]="editor.isGenerating()"
+              [wifiConfig]="editor.wifiConfig()"
+              [design]="editor.design()"
+              (modeChange)="editor.setMode($event)"
+              (valueChange)="editor.setValue($event)"
+              (wifiConfigChange)="editor.setWifiConfig($event)"
+              (paletteSelect)="editor.selectPalette($event)"
+              (bottomTextChange)="editor.setBottomText($event)"
+              (designChange)="editor.updateDesign($event)"
+              (downloadClick)="editor.downloadSvg()"
+              (downloadPngClick)="editor.downloadPng()"
+              (printPackClick)="editor.downloadPrintPack($event.format, $event.withCredit)" />
+          </div>
+        }
+
+        @case ('edit') {
+          <div class="flex flex-col gap-5">
+            @if (editor.shortUrl(); as savedLink) {
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-light-outline-variant bg-tint-violet px-5 py-3.5 text-[14px]">
+                <span class="text-light-on-surface">
+                  Lien d’indexation immuable conservé :
+                  <strong class="font-qc-mono text-light-primary">{{ savedLink }}</strong>
+                </span>
+                <span class="text-[12px] font-medium text-light-on-surface-variant">Modifier le contenu ne change jamais cette clé.</span>
+              </div>
+            }
+
+            <section class="flex flex-col gap-4 rounded-[20px] border border-light-outline-variant bg-white p-5 shadow-sm sm:p-6">
+              <h2 class="m-0 font-qc-display text-[18px] font-bold text-light-on-surface">1. Identification du QR code</h2>
+              <label class="flex flex-col gap-1.5">
+                <span class="text-[14px] font-semibold text-light-on-surface">Nom du QR code (libellé)</span>
+                <input
+                  id="qr-label-input"
+                  type="text"
+                  maxlength="120"
+                  [value]="editor.label()"
+                  (input)="onLabelInput($event)"
+                  class="w-full rounded-qc-md border border-light-outline-variant bg-light-surface-container-low px-4 py-2.5 text-[15px] text-light-on-surface focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary" />
+              </label>
+            </section>
+
+            <app-simulator-section
+              [embedded]="true"
+              [mode]="editor.mode()"
+              [rawValue]="editor.rawValue()"
+              [palettes]="editor.palettes()"
+              [selectedPalette]="editor.selectedPalette()"
+              [bottomText]="editor.bottomText()"
+              [displayUrl]="editor.displayUrl()"
+              [qrSvgMarkup]="editor.qrSvgMarkup()"
+              [isGenerating]="editor.isGenerating()"
+              [wifiConfig]="editor.wifiConfig()"
+              [design]="editor.design()"
+              (modeChange)="editor.setMode($event)"
+              (valueChange)="editor.setValue($event)"
+              (wifiConfigChange)="editor.setWifiConfig($event)"
+              (paletteSelect)="editor.selectPalette($event)"
+              (bottomTextChange)="editor.setBottomText($event)"
+              (designChange)="editor.updateDesign($event)"
+              (downloadClick)="editor.downloadSvg()"
+              (downloadPngClick)="editor.downloadPng()"
+              (printPackClick)="editor.downloadPrintPack($event.format, $event.withCredit)" />
+          </div>
+        }
+      }
+    </main>
+  } @else {
+    <main class="flex flex-1 items-center justify-center p-8">
+      <p class="m-0 text-[15px] text-light-on-surface-variant">Chargement de votre espace…</p>
+    </main>
+  }
+
+  <!-- Confirmation explicite de suppression (US4) -->
+  @if (pendingDelete(); as target) {
+    <div id="delete-confirm-dialog" role="dialog" aria-modal="true"
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div class="w-full max-w-[440px] rounded-[24px] border border-light-outline-variant bg-white p-6 shadow-2xl">
+        <h2 class="m-0 font-qc-display text-[20px] font-bold text-light-on-surface">Supprimer ce QR code ?</h2>
+        <p class="mt-2 text-[14px] text-light-on-surface-variant">
+          Le QR code <strong>« {{ target.label }} »</strong> (clé <code class="font-qc-mono text-light-primary">{{ target.shortCode }}</code>) sera supprimé définitivement.
+        </p>
+        <div class="mt-6 flex justify-end gap-3">
+          <button
+            id="delete-cancel-btn"
+            type="button"
+            (click)="cancelDelete()"
+            class="cursor-pointer rounded-full border border-light-outline-variant bg-white px-5 py-2 text-[14px] font-semibold text-light-on-surface hover:bg-light-surface-container">
+            Annuler
+          </button>
+          <button
+            id="delete-confirm-btn"
+            type="button"
+            [disabled]="deleting()"
+            (click)="confirmDelete()"
+            class="cursor-pointer rounded-full bg-red-600 px-5 py-2 text-[14px] font-semibold text-white hover:bg-red-700 disabled:opacity-50">
+            {{ deleting() ? 'Suppression…' : 'Supprimer définitivement' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

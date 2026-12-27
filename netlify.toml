@@ -5,7 +5,7 @@
   command = "npm run build"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
   NPM_FLAGS = "--legacy-peer-deps"
 
 # Redirection 301 permanente du sous-domaine technique vers le domaine officiel
@@ -15,10 +15,29 @@
   status = 301
   force = true
 
+# Repli des liens courts /r/{shortCode} vers l'API (302 préserve la vraie IP client pour GeoIP)
+[[redirects]]
+  from = "/r/*"
+  to = "https://api.qrcode-craft.fr/r/:splat"
+  status = 302
+  force = true
+
 # Règle de repli SPA :
 # les routes connues sont pré-rendues en fichiers statiques et servies directement.
 # Tout chemin non résolu retombe sur l'app avec un vrai statut 404 — sinon Google
 # indexe autant de pages fantômes dupliquant l'accueil (soft 404).
+# Espace connecté : rendu dans le navigateur (non prérendu). Doit précéder la règle 404 ci-dessous,
+# sinon un rechargement de /app afficherait la page d'accueil prérendue.
+[[redirects]]
+  from = "/app"
+  to = "/index.csr.html"
+  status = 200
+
+[[redirects]]
+  from = "/app/*"
+  to = "/index.csr.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

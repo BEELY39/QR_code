@@ -1,0 +1,206 @@
+<section
+  id="horaires"
+  class="flex flex-col gap-5 rounded-[20px] border border-light-outline-variant bg-white p-4 shadow-sm sm:gap-6 sm:p-6 md:p-8">
+
+  <!-- En-tête + 2 sélecteurs pilules (Mode + Période) -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="m-0 font-qc-display text-[20px] font-bold text-light-on-surface">Courbe des scans</h2>
+      <p id="chart-subtitle" class="m-0 mt-1 text-[14px] text-light-on-surface-variant sm:text-[15px]">
+        {{ subtitle() }}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Mode : Par heure / Après publication -->
+      <div
+        role="tablist"
+        aria-label="Type de courbe"
+        class="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface-container p-1">
+        <button
+          type="button"
+          role="tab"
+          data-mode="hourly"
+          [attr.aria-selected]="mode() === 'hourly'"
+          (click)="setMode('hourly')"
+          class="cursor-pointer rounded-full px-3.5 py-1 text-[12px] font-semibold transition-colors"
+          [class]="mode() === 'hourly' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+          Par heure
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-mode="velocity"
+          [attr.aria-selected]="mode() === 'velocity'"
+          (click)="setMode('velocity')"
+          class="cursor-pointer rounded-full px-3.5 py-1 text-[12px] font-semibold transition-colors"
+          [class]="mode() === 'velocity' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+          Après publication
+        </button>
+      </div>
+
+      <!-- Période : 7 j / 30 j / Tout -->
+      <div
+        role="tablist"
+        aria-label="Période du graphique"
+        class="inline-flex items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface-container p-1">
+        <button
+          type="button"
+          role="tab"
+          data-period="7j"
+          [attr.aria-selected]="period() === '7j'"
+          (click)="setPeriod('7j')"
+          class="cursor-pointer rounded-full px-3.5 py-1 text-[12px] font-semibold transition-colors"
+          [class]="period() === '7j' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+          7 j
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-period="30j"
+          [attr.aria-selected]="period() === '30j'"
+          (click)="setPeriod('30j')"
+          class="cursor-pointer rounded-full px-3.5 py-1 text-[12px] font-semibold transition-colors"
+          [class]="period() === '30j' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+          30 j
+        </button>
+        <button
+          type="button"
+          role="tab"
+          data-period="all"
+          [attr.aria-selected]="period() === 'all'"
+          (click)="setPeriod('all')"
+          class="cursor-pointer rounded-full px-3.5 py-1 text-[12px] font-semibold transition-colors"
+          [class]="period() === 'all' ? 'bg-light-primary text-white' : 'text-light-on-surface-variant hover:text-light-on-surface'">
+          Tout
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 pastilles pastel coordonnées (Nuit, Matin, Après-midi, Soirée) -->
+  <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+    <div class="flex items-center justify-between gap-2 rounded-2xl border border-light-outline-variant/80 bg-tint-violet p-3 sm:p-4">
+      <div>
+        <p class="m-0 whitespace-nowrap text-[11px] font-semibold text-light-primary sm:text-[12px]">Nuit · 0h–6h</p>
+        <p class="m-0 font-qc-mono text-[15px] font-bold tabular-nums text-light-on-surface sm:text-[16px]">{{ snapshot().timeSlots.nightPct }}</p>
+      </div>
+      <span class="material-symbols-outlined text-[20px] text-light-primary sm:text-[22px]" aria-hidden="true">bedtime</span>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 rounded-2xl border border-light-outline-variant/80 bg-tint-cyan p-3 sm:p-4">
+      <div>
+        <p class="m-0 whitespace-nowrap text-[11px] font-semibold text-light-on-surface-variant sm:text-[12px]">Matin · 6h–12h</p>
+        <p class="m-0 font-qc-mono text-[15px] font-bold tabular-nums text-light-on-surface sm:text-[16px]">{{ snapshot().timeSlots.morningPct }}</p>
+      </div>
+      <span class="material-symbols-outlined text-[20px] text-brand-cyan sm:text-[22px]" aria-hidden="true">wb_twilight</span>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 rounded-2xl border border-light-outline-variant/80 bg-tint-mint p-3 sm:p-4">
+      <div>
+        <p class="m-0 whitespace-nowrap text-[11px] font-semibold text-light-secondary sm:text-[12px]">Après-midi · 12h–18h</p>
+        <p class="m-0 font-qc-mono text-[15px] font-bold tabular-nums text-light-on-surface sm:text-[16px]">{{ snapshot().timeSlots.afternoonPct }}</p>
+      </div>
+      <span class="material-symbols-outlined text-[20px] text-brand-mint sm:text-[22px]" aria-hidden="true">wb_sunny</span>
+    </div>
+
+    <div class="flex items-center justify-between gap-2 rounded-2xl border border-light-outline-variant/80 bg-tint-coral p-3 sm:p-4">
+      <div>
+        <p class="m-0 whitespace-nowrap text-[11px] font-semibold text-light-tertiary sm:text-[12px]">Soirée · 18h–0h</p>
+        <p class="m-0 font-qc-mono text-[15px] font-bold tabular-nums text-light-on-surface sm:text-[16px]">{{ snapshot().timeSlots.eveningPct }}</p>
+      </div>
+      <span class="material-symbols-outlined text-[20px] text-brand-coral sm:text-[22px]" aria-hidden="true">local_fire_department</span>
+    </div>
+  </div>
+
+  <!-- Courbe SVG interactive avec dégradé cyan → violet → corail et infobulle -->
+  <div class="relative w-full">
+    @if (hoveredPoint(); as pt) {
+      <div
+        id="curve-tooltip"
+        class="pointer-events-none absolute z-10 -translate-x-1/2 rounded-xl border border-dark-outline-variant bg-hero-deep px-3.5 py-2 text-dark-on-surface shadow-lg"
+        [style.left.%]="tooltipLeftPct()"
+        [style.top.%]="tooltipTopPct()">
+        <p class="m-0 text-[11px] font-semibold text-dark-primary">{{ pt.label }}</p>
+        <p class="m-0 whitespace-nowrap font-qc-mono text-[13px] font-semibold tabular-nums text-dark-on-surface">
+          {{ formatScans(pt.value) }}
+        </p>
+      </div>
+    }
+
+    <div id="hourly-curve-container" class="h-48 w-full sm:h-56">
+      <svg
+        [attr.viewBox]="'0 0 ' + geometry().width + ' ' + geometry().height"
+        preserveAspectRatio="none"
+        class="h-full w-full overflow-visible"
+        role="img"
+        aria-label="Courbe interactive des scans">
+        <defs>
+          <linearGradient id="qrCurveAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.28"></stop>
+            <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.02"></stop>
+          </linearGradient>
+          <linearGradient id="qrCurveStrokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#06B6D4"></stop>
+            <stop offset="50%" stop-color="#4F46E5"></stop>
+            <stop offset="100%" stop-color="#F97316"></stop>
+          </linearGradient>
+        </defs>
+
+        <!-- Lignes de grille horizontales pointillées -->
+        @for (gy of geometry().gridYs; track gy) {
+          <line
+            [attr.x1]="geometry().padX"
+            [attr.y1]="gy"
+            [attr.x2]="geometry().width - geometry().padX"
+            [attr.y2]="gy"
+            stroke="#E3E0F4"
+            stroke-dasharray="4 4"
+            stroke-width="1" />
+        }
+
+        <!-- Aire dégradée + Courbe lissée -->
+        @if (geometry().areaPath) {
+          <path [attr.d]="geometry().areaPath" fill="url(#qrCurveAreaGrad)" />
+        }
+        @if (geometry().linePath) {
+          <path
+            [attr.d]="geometry().linePath"
+            fill="none"
+            stroke="url(#qrCurveStrokeGrad)"
+            stroke-width="3.5"
+            stroke-linecap="round" />
+        }
+
+        <!-- Étiquettes de l'axe X -->
+        @for (pt of geometry().points; track pt.index) {
+          <text
+            [attr.x]="pt.x"
+            [attr.y]="geometry().height - 8"
+            text-anchor="middle"
+            fill="#464555"
+            font-size="11"
+            font-family="Geist Mono, monospace">
+            {{ pt.label }}
+          </text>
+        }
+
+        <!-- Points survolables -->
+        @for (pt of geometry().points; track pt.index) {
+          <circle
+            data-testid="curve-point"
+            class="cursor-pointer transition-all"
+            [attr.cx]="pt.x"
+            [attr.cy]="pt.y"
+            [attr.r]="hoveredPoint()?.index === pt.index ? 8 : 6"
+            fill="#FFFFFF"
+            [attr.stroke]="hoveredPoint()?.index === pt.index ? '#F97316' : '#4F46E5'"
+            stroke-width="3"
+            (mouseenter)="onPointEnter(pt)"
+            (mouseleave)="onPointLeave()"
+            (click)="onPointEnter(pt)" />
+        }
+      </svg>
+    </div>
+  </div>
+</section>

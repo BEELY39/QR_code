@@ -1,0 +1,75 @@
+@switch (variant()) {
+  @case ('hero-to-light') {
+    <div class="w-full overflow-hidden leading-none bg-gradient-to-b from-wave-step-1 via-wave-step-2 to-wave-mist" aria-hidden="true">
+      <svg viewBox="0 0 1440 200" preserveAspectRatio="none" class="block h-32 w-full md:h-44">
+        <defs>
+          <linearGradient id="mistWaveBack" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#3A3672" stop-opacity="0.35"></stop>
+            <stop offset="65%" stop-color="#837FD1" stop-opacity="0.55"></stop>
+            <stop offset="100%" stop-color="#DAD7FA" stop-opacity="0.85"></stop>
+          </linearGradient>
+          <linearGradient id="mistWaveMid" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#837FD1" stop-opacity="0.3"></stop>
+            <stop offset="60%" stop-color="#DAD7FA" stop-opacity="0.7"></stop>
+            <stop offset="100%" stop-color="#FCF8FF" stop-opacity="0.92"></stop>
+          </linearGradient>
+          <linearGradient id="mistWaveFront" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#DAD7FA" stop-opacity="0.45"></stop>
+            <stop offset="45%" stop-color="#F1EFFF" stop-opacity="0.85"></stop>
+            <stop offset="100%" stop-color="#FCF8FF" stop-opacity="1"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M0,48 C240,120 520,10 820,68 C1080,118 1280,44 1440,64 L1440,200 L0,200 Z" fill="url(#mistWaveBack)"></path>
+        <path d="M0,92 C320,38 580,148 920,96 C1160,60 1320,110 1440,88 L1440,200 L0,200 Z" fill="url(#mistWaveMid)"></path>
+        <path d="M0,128 C280,174 540,94 860,136 C1120,170 1300,112 1440,134 L1440,200 L0,200 Z" fill="url(#mistWaveFront)"></path>
+      </svg>
+    </div>
+  }
+
+  @case ('light-to-footer') {
+    <div class="w-full overflow-hidden leading-none bg-gradient-to-b from-light-surface via-wave-mist to-wave-step-1" aria-hidden="true">
+      <svg viewBox="0 0 1440 160" preserveAspectRatio="none" class="block h-24 w-full md:h-36">
+        <defs>
+          <linearGradient id="bottomWaveBack" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#DAD7FA" stop-opacity="0.35"></stop>
+            <stop offset="100%" stop-color="#3A3672" stop-opacity="0.7"></stop>
+          </linearGradient>
+          <linearGradient id="bottomWaveFront" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#3A3672" stop-opacity="0.45"></stop>
+            <stop offset="55%" stop-color="#181633" stop-opacity="0.88"></stop>
+            <stop offset="100%" stop-color="#0B0B14" stop-opacity="1"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M0,56 C360,10 680,112 1040,48 C1220,18 1350,64 1440,48 L1440,160 L0,160 Z" fill="url(#bottomWaveBack)"></path>
+        <path d="M0,94 C290,136 640,46 980,104 C1200,140 1340,86 1440,98 L1440,160 L0,160 Z" fill="url(#bottomWaveFront)"></path>
+      </svg>
+    </div>
+  }
+
+  @case ('auth-backdrop') {
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-2/3 bg-gradient-to-b from-hero-deep via-wave-step-1 to-wave-step-2" aria-hidden="true">
+      <svg viewBox="0 0 1440 280" preserveAspectRatio="none" class="absolute inset-x-0 bottom-0 block h-44 w-full md:h-64">
+        <defs>
+          <linearGradient id="loginWaveBack" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#3A3672" stop-opacity="0.25"></stop>
+            <stop offset="70%" stop-color="#837FD1" stop-opacity="0.55"></stop>
+            <stop offset="100%" stop-color="#DAD7FA" stop-opacity="0.85"></stop>
+          </linearGradient>
+          <linearGradient id="loginWaveMid" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#837FD1" stop-opacity="0.35"></stop>
+            <stop offset="65%" stop-color="#DAD7FA" stop-opacity="0.75"></stop>
+            <stop offset="100%" stop-color="#FCF8FF" stop-opacity="0.94"></stop>
+          </linearGradient>
+          <linearGradient id="loginWaveFront" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#DAD7FA" stop-opacity="0.4"></stop>
+            <stop offset="50%" stop-color="#F1EFFF" stop-opacity="0.88"></stop>
+            <stop offset="100%" stop-color="#FCF8FF" stop-opacity="1"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M0,42 C310,138 690,14 1060,96 C1260,140 1360,72 1440,86 L1440,280 L0,280 Z" fill="url(#loginWaveBack)"></path>
+        <path d="M0,126 C260,64 560,186 910,122 C1170,74 1330,144 1440,118 L1440,280 L0,280 Z" fill="url(#loginWaveMid)"></path>
+        <path d="M0,184 C340,226 680,134 1020,188 C1220,220 1350,168 1440,178 L1440,280 L0,280 Z" fill="url(#loginWaveFront)"></path>
+      </svg>
+    </div>
+  }
+}

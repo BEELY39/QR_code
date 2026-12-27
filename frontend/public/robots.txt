@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /app
+Disallow: /r/
+Disallow: /api/
 
 Sitemap: https://qrcode-craft.fr/sitemap.xml

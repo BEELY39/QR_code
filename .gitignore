@@ -43,3 +43,4 @@ frontend/public/*.webm
 .specify/
 specs/
 modul_teste/
+modul_test/

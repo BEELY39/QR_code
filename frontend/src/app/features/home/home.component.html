@@ -1,44 +1,59 @@
-<app-navbar />
-<main class="w-full bg-white">
-  <app-hero-section />
-  <app-use-cases-strip />
-  <app-static-vs-dynamic />
-  <app-model-section />
-  <app-tracker-section />
+<div class="flex min-h-screen flex-col bg-light-surface">
+  <!-- Atmosphère héro obsidienne-indigo + Studio interactif direct au-dessus de la ligne de flottaison (Stitch 015) -->
+  <div class="relative bg-gradient-to-b from-hero-deep via-hero-deep to-wave-step-1 text-dark-on-surface">
+    <app-site-header />
+    <app-hero-section />
 
-  <!-- Advertisers et créateurs : ordre inversé selon la largeur (FR-023) -->
-  <div class="flex w-full flex-col">
-    <app-creators-section class="order-1 dk:order-2" />
-    <app-advertisers-section class="order-2 dk:order-1" />
+    <div id="studio" class="relative z-10 scroll-mt-0">
+      <app-simulator-section
+        [heroMode]="true"
+        [mode]="simulatorService.mode()"
+        [rawValue]="simulatorService.rawValue()"
+        [url]="simulatorService.url()"
+        [palettes]="simulatorService.palettes()"
+        [selectedPalette]="simulatorService.selectedPalette()"
+        [bottomText]="simulatorService.bottomText()"
+        [displayUrl]="simulatorService.displayUrl()"
+        [qrSvgMarkup]="simulatorService.qrSvgMarkup()"
+        [isGenerating]="simulatorService.isGenerating()"
+        [wifiConfig]="simulatorService.wifiConfig()"
+        [design]="simulatorService.design()"
+        (modeChange)="simulatorService.setMode($event)"
+        (wifiConfigChange)="simulatorService.setWifiConfig($event)"
+        (designChange)="simulatorService.updateDesign($event)"
+        (valueChange)="simulatorService.setValue($event)"
+        (urlChange)="simulatorService.setUrl($event)"
+        (paletteSelect)="simulatorService.selectPalette($event)"
+        (bottomTextChange)="simulatorService.setBottomText($event)"
+        (printPackClick)="simulatorService.downloadPrintPack($event.format, $event.withCredit)"
+        (downloadClick)="simulatorService.downloadSvg()"
+        (downloadPngClick)="simulatorService.downloadPng()" />
+    </div>
+
+    <!-- Transition organique triple vague de brume vers la surface claire #FCF8FF -->
+    <app-organic-wave variant="hero-to-light" />
   </div>
 
-  <div id="studio" class="scroll-mt-0">
-    <app-simulator-section
-      [mode]="simulatorService.mode()"
-      [rawValue]="simulatorService.rawValue()"
-      [url]="simulatorService.url()"
-      [palettes]="simulatorService.palettes()"
-      [selectedPalette]="simulatorService.selectedPalette()"
-      [bottomText]="simulatorService.bottomText()"
-      [displayUrl]="simulatorService.displayUrl()"
-      [qrSvgMarkup]="simulatorService.qrSvgMarkup()"
-      [isGenerating]="simulatorService.isGenerating()"
-      [wifiConfig]="simulatorService.wifiConfig()"
-      [design]="simulatorService.design()"
-      (modeChange)="simulatorService.setMode($event)"
-      (wifiConfigChange)="simulatorService.setWifiConfig($event)"
-      (designChange)="simulatorService.updateDesign($event)"
-      (valueChange)="simulatorService.setValue($event)"
-      (urlChange)="simulatorService.setUrl($event)"
-      (paletteSelect)="simulatorService.selectPalette($event)"
-      (bottomTextChange)="simulatorService.setBottomText($event)"
-      (printPackClick)="simulatorService.downloadPrintPack($event.format, $event.withCredit)"
-      (downloadClick)="simulatorService.downloadSvg()"
-      (downloadPngClick)="simulatorService.downloadPng()" />
-  </div>
+  <main class="w-full flex-1 bg-light-surface">
+    <app-use-cases-strip />
+    <app-static-vs-dynamic />
+    <app-tracker-section />
+    <app-model-section />
 
-  <app-privacy-note />
-  <app-faq-section />
-  <app-cta-banner />
-</main>
-<app-footer />
+    <!-- Advertisers et créateurs : ordre inversé selon la largeur (FR-023) -->
+    <div class="flex w-full flex-col">
+      <app-creators-section class="order-1 dk:order-2" />
+      <app-advertisers-section class="order-2 dk:order-1" />
+    </div>
+
+    <app-privacy-note />
+    <app-faq-section />
+    <app-cta-banner />
+  </main>
+
+  <!-- Transition organique basse claire -> brume -> obsidienne + pied de page sombre -->
+  <div class="mt-auto">
+    <app-organic-wave variant="light-to-footer" />
+    <app-footer />
+  </div>
+</div>
