@@ -32,14 +32,18 @@ export class AuthService {
 
   /**
    * Remet la preuve d'identité Google à l'API, qui pose le cookie de session.
+   * Transmet la version des CGU acceptée par Clickwrap lors d'une création de compte.
    * @throws AuthError avec le code renvoyé par l'API
    */
-  async loginWithGoogle(idToken: string): Promise<LoginResponse> {
+  async loginWithGoogle(idToken: string, termsVersion?: string): Promise<LoginResponse> {
     try {
+      const payload: { readonly credential: string; readonly termsVersion?: string } = termsVersion
+        ? { credential: idToken, termsVersion }
+        : { credential: idToken };
       const response = await firstValueFrom(
         this.http.post<LoginResponse>(
           `${this.apiBaseUrl}/api/auth/google`,
-          { credential: idToken },
+          payload,
           { withCredentials: true }
         )
       );

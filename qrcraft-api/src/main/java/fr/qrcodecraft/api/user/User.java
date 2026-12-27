@@ -44,6 +44,12 @@ public class User implements Persistable<UUID> {
 	@Column(name = "last_login_at", nullable = false)
 	private Instant lastLoginAt;
 
+	@Column(name = "terms_version", length = 32)
+	private String termsVersion;
+
+	@Column(name = "terms_accepted_at")
+	private Instant termsAcceptedAt;
+
 	@Transient
 	private boolean isNew;
 
@@ -58,11 +64,25 @@ public class User implements Persistable<UUID> {
 		this.isNew = true;
 	}
 
-	/** Nouveau compte à partir d'une identité Google vérifiée. */
+	/** Nouveau compte à partir d'une identité Google vérifiée (sans version CGU, compatibilité tests). */
 	public static User fromGoogle(GoogleIdentity identity, Instant now) {
+		return fromGoogle(identity, null, now);
+	}
+
+	/** Nouveau compte à partir d'une identité Google vérifiée avec preuve d'acceptation des CGU. */
+	public static User fromGoogle(GoogleIdentity identity, String termsVersion, Instant now) {
 		User user = new User(UUID.randomUUID(), identity.subject(), now);
 		user.refreshFrom(identity, now);
+		if (termsVersion != null && !termsVersion.isBlank()) {
+			user.acceptTerms(termsVersion, now);
+		}
 		return user;
+	}
+
+	/** Enregistre la version des CGU acceptée et son horodatage UTC (sans adresse IP). */
+	public void acceptTerms(String version, Instant acceptedAt) {
+		this.termsVersion = version.trim();
+		this.termsAcceptedAt = acceptedAt;
 	}
 
 	/** Reprend e-mail, nom et photo fournis par Google et note la connexion. */
@@ -111,6 +131,14 @@ public class User implements Persistable<UUID> {
 
 	public Instant getLastLoginAt() {
 		return lastLoginAt;
+	}
+
+	public String getTermsVersion() {
+		return termsVersion;
+	}
+
+	public Instant getTermsAcceptedAt() {
+		return termsAcceptedAt;
 	}
 
 }

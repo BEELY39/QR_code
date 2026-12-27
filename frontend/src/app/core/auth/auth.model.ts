@@ -1,15 +1,17 @@
 /** Utilisateur connecté, tel que renvoyé par `GET /api/me` (contracts/auth-api.md). */
 export interface AppUser {
-  id: string;
-  email: string;
-  displayName: string;
-  pictureUrl: string | null;
+  readonly id: string;
+  readonly email: string;
+  readonly displayName: string;
+  readonly pictureUrl: string | null;
+  readonly termsVersion?: string | null;
+  readonly termsAcceptedAt?: string | null;
 }
 
 /** Réponse de `POST /api/auth/google`. */
 export interface LoginResponse {
-  user: AppUser;
-  newAccount: boolean;
+  readonly user: AppUser;
+  readonly newAccount: boolean;
 }
 
 /** `unknown` tant que la session n'a pas été vérifiée dans le navigateur. */
@@ -20,5 +22,6 @@ export type AuthErrorCode =
   | 'invalid_request'
   | 'invalid_google_token'
   | 'email_not_verified'
+  | 'terms_not_accepted'
   | 'google_unavailable'
   | 'network';

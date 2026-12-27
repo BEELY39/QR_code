@@ -48,7 +48,7 @@ public class AuthController {
 		if (!identity.emailVerified()) {
 			throw new GoogleLoginException(GoogleLoginException.Reason.EMAIL_NOT_VERIFIED, null);
 		}
-		UserService.LoginResult result = userService.loginWithGoogle(identity);
+		UserService.LoginResult result = userService.loginWithGoogle(identity, request.termsVersion());
 		String token = tokenService.issue(result.user().getId().toString(), Map.of());
 		return ResponseEntity.ok()
 			.header(HttpHeaders.SET_COOKIE, sessionCookie.create(token).toString())

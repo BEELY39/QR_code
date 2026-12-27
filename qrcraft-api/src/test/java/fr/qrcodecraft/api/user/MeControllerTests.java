@@ -65,7 +65,8 @@ class MeControllerTests {
 	void createUser() {
 		repository.deleteAll();
 		user = repository.save(User.fromGoogle(
-				new GoogleIdentity("sub-me", "me@example.com", true, "Moi", "https://img/me"), Instant.now()));
+				new GoogleIdentity("sub-me", "me@example.com", true, "Moi", "https://img/me"),
+				TermsVersion.CURRENT, Instant.now()));
 	}
 
 	private String tokenFor(UUID subject) {
@@ -80,6 +81,8 @@ class MeControllerTests {
 			.andExpect(jsonPath("$.email").value("me@example.com"))
 			.andExpect(jsonPath("$.displayName").value("Moi"))
 			.andExpect(jsonPath("$.pictureUrl").value("https://img/me"))
+			.andExpect(jsonPath("$.termsVersion").value(TermsVersion.CURRENT))
+			.andExpect(jsonPath("$.termsAcceptedAt").isNotEmpty())
 			.andExpect(jsonPath("$.googleSubject").doesNotExist());
 	}
 

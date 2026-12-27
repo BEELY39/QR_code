@@ -1,0 +1,273 @@
+<app-site-header />
+<main class="w-full pt-20 bg-background">
+
+  <!-- EN-TÊTE -->
+  <section class="max-w-[1440px] mx-auto px-margin-sm sm:px-margin pt-16 pb-12">
+    <div class="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-primary via-primary-container to-secondary-container text-on-primary p-10 lg:p-16 shadow-2xl">
+      <div class="absolute -right-20 -bottom-20 w-96 h-96 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-20 -top-20 w-80 h-80 rounded-full bg-tertiary-fixed/20 blur-xl pointer-events-none"></div>
+
+      <div class="relative z-10 max-w-3xl flex flex-col gap-space-md">
+        <a class="inline-flex w-fit items-center gap-space-xs px-space-md py-space-xs bg-white/15 backdrop-blur-md text-on-primary font-qc-sans font-bold text-[12px] leading-[16px] tracking-[0.02em] rounded-full hover:bg-white/25 transition-all" routerLink="/">
+          <span class="material-symbols-outlined text-base">arrow_back</span>
+          Retour à l'accueil
+        </a>
+        <span class="font-qc-sans font-extrabold text-[11px] leading-[14px] tracking-[0.06em] uppercase text-on-primary-container">
+          Gratuit sous conditions · Licence commerciale avec palier gratuit
+        </span>
+        <h1 class="font-qc-display font-bold text-[44px] leading-[52px] tracking-[-0.03em] max-md:text-[32px] max-md:leading-[40px] max-md:tracking-[-0.02em] text-on-primary">
+          Conditions d'utilisation
+        </h1>
+        <p class="font-qc-sans text-[16px] leading-[24px] text-on-primary-container max-w-2xl">
+          Un modèle transparent, équitable et conforme au droit français : QRCraft est gratuit pour les particuliers et petites activités, avec des règles claires d'attribution ou de rétribution au-delà des seuils professionnels et créateurs.
+        </p>
+        <div class="flex flex-wrap items-center gap-space-md font-qc-sans font-medium text-[12px] leading-[18px] text-on-primary-container">
+          <span class="inline-flex items-center gap-space-xs">
+            <span class="material-symbols-outlined text-base">update</span>
+            Dernière mise à jour : {{ content.lastUpdate }}
+          </span>
+          <span class="inline-flex items-center gap-space-xs rounded-full bg-white/15 px-3 py-0.5 font-qc-mono text-[11px] font-semibold">
+            Version {{ content.version }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENU -->
+  <section class="max-w-[1440px] mx-auto px-margin-sm sm:px-margin pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+
+      <!-- Sommaire -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-28">
+        <nav class="bg-surface-container-lowest p-space-lg rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]" aria-label="Sommaire des conditions d'utilisation">
+          <span class="block font-qc-sans font-extrabold text-[11px] leading-[14px] tracking-[0.06em] text-secondary uppercase mb-space-md">Sommaire</span>
+          <ol class="flex flex-col gap-space-xs">
+            @for (section of sections; track section.id) {
+              <li>
+                <a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-full font-qc-sans font-bold text-[14px] leading-[20px] tracking-[0.01em] text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-all"
+                   [routerLink]="[]" [fragment]="section.id">
+                  <span class="material-symbols-outlined text-lg text-primary">{{ section.icon }}</span>
+                  <span>{{ section.title }}</span>
+                </a>
+              </li>
+            }
+          </ol>
+        </nav>
+      </aside>
+
+      <!-- Articles -->
+      <div class="lg:col-span-8 flex flex-col gap-gutter">
+
+        <!-- 1. Résumé visuel des 4 paliers -->
+        <article id="resume" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
+          <div class="flex items-center gap-space-md mb-space-lg">
+            <div class="w-12 h-12 rounded-2xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+              <span class="material-symbols-outlined text-2xl">dashboard</span>
+            </div>
+            <div>
+              <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
+                En résumé : quel cadre s'applique à vous ?
+              </h2>
+              <p class="font-qc-sans text-[13px] text-on-surface-variant mt-0.5">
+                Licence « Gratuit sous conditions » — 4 paliers simples et lisibles.
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+            @for (tier of tiers; track tier.kind) {
+              <div class="flex flex-col gap-space-sm rounded-2xl bg-surface-container-low p-5 border border-[rgba(31,32,70,0.05)]">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-qc-sans font-extrabold text-[11px] uppercase tracking-wider"
+                        [class]="tierBadgeClasses(tier.kind)">
+                    <span class="material-symbols-outlined text-sm" aria-hidden="true">{{ tier.icon }}</span>
+                    {{ tier.badge }}
+                  </span>
+                </div>
+                <h3 class="font-qc-display font-bold text-[17px] leading-[24px] text-on-surface">{{ tier.title }}</h3>
+                <p class="font-qc-mono text-[12px] font-semibold text-primary">{{ tier.threshold }}</p>
+                <p class="font-qc-sans text-[13px] leading-[20px] text-on-surface-variant">{{ tier.summary }}</p>
+                <p class="mt-auto rounded-xl bg-white/80 px-3 py-2 font-qc-sans text-[13px] font-semibold leading-[19px] text-on-surface">
+                  {{ tier.requirement }}
+                </p>
+              </div>
+            }
+          </div>
+        </article>
+
+        <!-- 2. Objet & acceptation Clickwrap -->
+        <article id="objet" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
+          <div class="flex items-center gap-space-md mb-space-lg">
+            <div class="w-12 h-12 rounded-2xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+              <span class="material-symbols-outlined text-2xl">description</span>
+            </div>
+            <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
+              Objet &amp; acceptation des conditions (Clickwrap)
+            </h2>
+          </div>
+          <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
+            <p>
+              Les présentes Conditions Générales d'Utilisation (ci-après « CGU » — version <strong class="font-qc-mono text-on-surface">{{ content.version }}</strong>) régissent l'accès et l'utilisation du service en ligne <strong class="text-on-surface">QRCraft</strong> ({{ content.attributionUrl }}), édité par <strong class="text-on-surface">{{ content.editorName }}</strong> (SIRET {{ content.siret }}).
+            </p>
+            <p>
+              QRCraft est distribué sous un modèle <strong class="text-on-surface">« Gratuit sous conditions / Licence commerciale avec palier gratuit »</strong>. Conformément à la liberté contractuelle, l'accès gratuit est accordé sous réserve du respect des paliers décrits ci-dessous.
+            </p>
+            <p>
+              Lors de la création d'un compte sur <a routerLink="/inscription" class="text-primary font-semibold hover:underline">/inscription</a>, l'utilisateur manifeste son consentement exprès en cochant une <strong class="text-on-surface">case dédiée non pré-cochée</strong> (procédé Clickwrap). Pour établir la preuve de cet accord tout en respectant notre engagement strict de confidentialité, notre serveur enregistre uniquement l'identifiant du compte (<code class="font-qc-mono text-on-surface">user_id</code>), la version exacte acceptée (<code class="font-qc-mono text-on-surface">{{ content.version }}</code>) et l'horodatage UTC — sans jamais stocker ni journaliser votre adresse IP.
+            </p>
+          </div>
+        </article>
+
+        <!-- 3. Définitions précises des seuils (art. 1190 Code civil) -->
+        <article id="seuils" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
+          <div class="flex items-center gap-space-md mb-space-lg">
+            <div class="w-12 h-12 rounded-2xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+              <span class="material-symbols-outlined text-2xl">euro</span>
+            </div>
+            <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
+              Définition des seuils (50 000 € &amp; 100 000 € HT)
+            </h2>
+          </div>
+          <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
+            <p>
+              Conformément aux exigences de clarté applicables aux contrats d'adhésion (article 1190 du Code civil), les métriques de seuil sont définies comme suit :
+            </p>
+            <ul class="flex flex-col gap-space-sm list-disc pl-5">
+              <li>
+                <strong class="text-on-surface">Assiette du chiffre d'affaires (commerçants &amp; entreprises)</strong> : chiffre d'affaires annuel <strong class="text-on-surface">global hors taxes (HT)</strong> de l'entité juridique utilisatrice (ou du groupe consolidé lorsqu'elle appartient à un groupe), apprécié sur le <strong class="text-on-surface">dernier exercice fiscal clos</strong>, ou sur les <strong class="text-on-surface">12 mois glissants</strong> pour les entités créées depuis moins d'un an.
+              </li>
+              <li>
+                <strong class="text-on-surface">Palier gratuit (&lt; 50 000 € HT / an)</strong> : les particuliers, associations, étudiants, indépendants et commerçants dont le chiffre d'affaires annuel global HT est inférieur à <strong class="text-on-surface">50 000 € HT</strong> utilisent QRCraft gratuitement, y compris pour leur activité commerciale, sans contrepartie obligatoire.
+              </li>
+              <li>
+                <strong class="text-on-surface">Palier commerçants &amp; entreprises (&gt; 50 000 € HT / an)</strong> : dès lors que le chiffre d'affaires annuel global HT dépasse <strong class="text-on-surface">50 000 € HT</strong>, l'utilisation commerciale de QRCraft requiert au choix :
+                <span class="block mt-1">(a) l'affichage d'une <strong class="text-on-surface">attribution visible</strong> avec lien vers <code class="font-qc-mono text-on-surface">{{ content.attributionUrl }}</code> sur le site web ou support numérique associé ; <strong class="text-on-surface">OU</strong></span>
+                <span class="block mt-1">(b) la souscription d'une <strong class="text-on-surface">licence commerciale forfaitaire / rétribution</strong> (mensuelle ou annuelle) établie par devis auprès de l'éditeur.</span>
+              </li>
+              <li>
+                <strong class="text-on-surface">Palier YouTubeurs &amp; créateurs de contenu (&gt; 100 000 € HT / an)</strong> : les créateurs, YouTubeurs, streamers et médias dont les revenus annuels HT liés à leur activité (monétisation, affiliations et <strong class="text-on-surface">sponsoring</strong> cumulés sur le dernier exercice clos ou 12 mois glissants) dépassent <strong class="text-on-surface">100 000 € HT</strong> doivent convenir d'un <strong class="text-on-surface">accord de sponsoring et/ou d'une rétribution</strong> avec l'éditeur, en complément du lien d'attribution vers <code class="font-qc-mono text-on-surface">{{ content.attributionUrl }}</code>.
+              </li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- 4. Clause d'attribution créateurs & médias -->
+        <article id="attribution" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
+          <div class="flex items-center gap-space-md mb-space-lg">
+            <div class="w-12 h-12 rounded-2xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+              <span class="material-symbols-outlined text-2xl">link</span>
+            </div>
+            <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
+              Clause d'attribution (YouTubeurs, créateurs &amp; sites)
+            </h2>
+          </div>
+          <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
+            <p>
+              Les créateurs de contenu (YouTubeurs, streamers, blogueurs, médias, comptes réseaux sociaux) dont les revenus annuels et sponsorings restent inférieurs à <strong class="text-on-surface">100 000 € HT</strong> peuvent utiliser QRCraft gratuitement à la seule condition d'ajouter un <strong class="text-on-surface">lien visible vers {{ content.attributionUrl }}</strong> dans la description vidéo, l'article ou la page web où le QR code est publié.
+            </p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm rounded-2xl bg-surface-container-low p-space-md border border-[rgba(31,32,70,0.08)]">
+              <code class="font-qc-mono text-[13px] text-on-surface break-all">{{ content.attributionSnippet }}</code>
+              <button
+                type="button"
+                id="copy-attribution-btn"
+                (click)="copyAttribution()"
+                class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 font-qc-sans text-[12px] font-bold text-on-primary transition-colors hover:bg-primary-container">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+                  {{ copyState().kind === 'copied' ? 'check' : 'content_copy' }}
+                </span>
+                <span>{{ copyButtonLabel() }}</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Licence commerciale, délai de régularisation & facturation B2B -->
+        <article id="licence-facturation" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
+          <div class="flex items-center gap-space-md mb-space-lg">
+            <div class="w-12 h-12 rounded-2xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+              <span class="material-symbols-outlined text-2xl">receipt_long</span>
+            </div>
+            <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
+              Régularisation, licence commerciale &amp; facturation B2B
+            </h2>
+          </div>
+          <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
+            <p>
+              <strong class="text-on-surface">Délai de régularisation de 30 jours</strong> : en cas de franchissement du seuil de 50 000 € HT (commerçants/entreprises) ou de 100 000 € HT (YouTubeurs/créateurs), l'utilisateur dispose d'un délai de <strong class="text-on-surface">30 jours calendaires</strong> pour mettre en place l'attribution requise ou contacter l'éditeur à <a [href]="'mailto:' + content.contactEmail" class="text-primary font-semibold hover:underline">{{ content.contactEmail }}</a> afin de convenir d'une licence forfaitaire ou d'un partenariat de sponsoring.
+            </p>
+            <p>
+              <strong class="text-on-surface">Facturation B2B</strong> : toute licence commerciale ou prestation de sponsoring est facturée par <strong class="text-on-surface">{{ content.editorName }}</strong> (SIRET {{ content.siret }}, franchise en base de TVA — art. 293 B du CGI, TVA non applicable). Conformément à l'article L. 441-10 du Code de commerce, tout retard de paiement d'un client professionnel entraîne de plein droit des pénalités de retard ainsi qu'une <strong class="text-on-surface">indemnité forfaitaire pour frais de recouvrement de 40 €</strong>.
+            </p>
+          </div>
+        </article>
+
+        <!-- 6. Propriété intellectuelle & CPI -->
+        <article id="propriete" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
+          <div class="flex items-center gap-space-md mb-space-lg">
+            <div class="w-12 h-12 rounded-2xl bg-surface-container-highest flex items-center justify-center text-on-surface">
+              <span class="material-symbols-outlined text-2xl">copyright</span>
+            </div>
+            <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
+              Propriété intellectuelle &amp; respect de la licence
+            </h2>
+          </div>
+          <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
+            <p>
+              Le logiciel QRCraft, son code source, son interface, ses marques et ses contenus sont protégés dès leur création par le droit d'auteur (articles L. 111-1, L. 112-2 et L. 122-6 du Code de la propriété intellectuelle). L'utilisateur conserve l'entière propriété et la responsabilité exclusive des contenus (liens, textes, logos) qu'il encode dans ses QR codes.
+            </p>
+            <p>
+              Toute exploitation commerciale en dehors des limites autorisées par les présentes conditions, sans attribution requise ni licence commerciale valide à l'issue du délai de régularisation, constitue une contrefaçon susceptible d'engager la responsabilité civile et pénale de son auteur (article L. 335-2 du Code de la propriété intellectuelle), sans préjudice des exceptions légales impératives prévues à l'article L. 122-6-1 du CPI.
+            </p>
+          </div>
+        </article>
+
+        <!-- 7. RGPD & Data Act européen -->
+        <article id="donnees-portabilite" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
+          <div class="flex items-center gap-space-md mb-space-lg">
+            <div class="w-12 h-12 rounded-2xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
+              <span class="material-symbols-outlined text-2xl">database</span>
+            </div>
+            <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
+              Données personnelles (RGPD) &amp; portabilité (Data Act)
+            </h2>
+          </div>
+          <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
+            <p>
+              Le traitement des données personnelles, l'absence de stockage d'adresse IP et vos droits RGPD sont détaillés dans notre
+              <a routerLink="/confidentialite" class="text-primary font-semibold hover:underline">politique de confidentialité</a>.
+            </p>
+            <p>
+              <strong class="text-on-surface">Réversibilité &amp; Data Act européen</strong> : conformément au règlement européen sur les données (Data Act), vous pouvez exporter à tout moment vos statistiques et données depuis votre espace connecté au format standard ouvert (export CSV disponible dans <code class="font-qc-mono text-on-surface">/app</code>) ou demander la suppression intégrale de votre compte par simple e-mail à <a [href]="'mailto:' + content.contactEmail" class="text-primary font-semibold hover:underline">{{ content.contactEmail }}</a>.
+            </p>
+          </div>
+        </article>
+
+        <!-- 8. Évolution, préavis & droit applicable -->
+        <article id="droit" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
+          <div class="flex items-center gap-space-md mb-space-lg">
+            <div class="w-12 h-12 rounded-2xl bg-surface-container-highest flex items-center justify-center text-on-surface">
+              <span class="material-symbols-outlined text-2xl">gavel</span>
+            </div>
+            <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
+              Évolution des conditions, préavis &amp; droit applicable
+            </h2>
+          </div>
+          <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
+            <p>
+              L'éditeur peut faire évoluer les présentes conditions ou ses offres commerciales en respectant un <strong class="text-on-surface">préavis minimal de 30 jours calendaires</strong>, <strong class="text-on-surface">sans aucun effet rétroactif</strong> sur les périodes ou licences déjà en cours (articles 1171 du Code civil et L. 442-1 du Code de commerce).
+            </p>
+            <p>
+              Les présentes CGU sont soumises au droit français. Pour les consommateurs particuliers, elles ne font pas obstacle aux dispositions impératives du Code de la consommation. À défaut de résolution amiable, les tribunaux français compétents connaîtront de tout litige.
+            </p>
+            <p>
+              Contact éditeur : <a [href]="'mailto:' + content.contactEmail" class="text-primary font-semibold hover:underline">{{ content.contactEmail }}</a> · Voir aussi nos <a routerLink="/mentions-legales" class="text-primary font-semibold hover:underline">mentions légales</a>.
+            </p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+</main>
+<app-footer />

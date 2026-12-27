@@ -287,6 +287,7 @@ export const LANDING_CONTENT: LandingContent = {
       {
         title: 'Légal',
         links: [
+          { label: 'Conditions d’utilisation', href: '/conditions-utilisation', isRoute: true },
           { label: 'Mentions légales', href: '/mentions-legales', isRoute: true },
           { label: 'Confidentialité & RGPD', href: '/confidentialite', isRoute: true },
         ],
@@ -296,6 +297,7 @@ export const LANDING_CONTENT: LandingContent = {
       { label: 'Studio', href: '#studio', isRoute: false },
       { label: 'Guides', href: '/articles', isRoute: true },
       { label: 'FAQ', href: '#faq', isRoute: false },
+      { label: 'Conditions d’utilisation', href: '/conditions-utilisation', isRoute: true },
       { label: 'Mentions légales', href: '/mentions-legales', isRoute: true, id: 'footer-legal-link' },
       { label: 'Confidentialité', href: '/confidentialite', isRoute: true },
     ],

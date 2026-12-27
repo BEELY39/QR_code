@@ -38,4 +38,11 @@ describe('LegalNoticeComponent', () => {
     expect(hostingText).toContain('Netlify, Inc.');
     expect(hostingText).toContain('OVH SAS');
   });
+
+  it('devrait renvoyer vers /conditions-utilisation depuis l’article Propriété intellectuelle', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const ipSection = el.querySelector('#propriete');
+    expect(ipSection?.textContent).toContain('50 000 €');
+    expect(ipSection?.querySelector('a[href="/conditions-utilisation"]')).toBeTruthy();
+  });
 });

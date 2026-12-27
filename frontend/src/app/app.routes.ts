@@ -46,6 +46,12 @@ export const routes: Routes = [
     title: 'Confidentialité — vos données ne quittent pas votre navigateur | QRCraft'
   },
   {
+    path: 'conditions-utilisation',
+    loadComponent: () =>
+      import('./features/legal/terms-of-use/terms-of-use.component').then(m => m.TermsOfUseComponent),
+    title: "Conditions d'utilisation & Licence — QRCraft"
+  },
+  {
     // `/connexion` et `/inscription` : seules routes où le module Google est fourni (principe V).
     path: 'connexion',
     loadChildren: () => import('./features/auth/auth.routes').then(m => m.AUTH_ROUTES),

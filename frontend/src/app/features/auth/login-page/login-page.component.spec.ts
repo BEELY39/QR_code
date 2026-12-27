@@ -8,9 +8,17 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { AuthError } from '../../../core/auth/auth-error';
 import { GOOGLE_CLIENT_ID } from '../../../core/auth/google-client-id.token';
 import { LoginResponse } from '../../../core/auth/auth.model';
+import { TERMS_VERSION } from '../../../core/constants/terms-of-use.constant';
 
 const RESPONSE: LoginResponse = {
-  user: { id: 'u1', email: 'a@example.com', displayName: 'Alice', pictureUrl: null },
+  user: {
+    id: 'u1',
+    email: 'a@example.com',
+    displayName: 'Alice',
+    pictureUrl: null,
+    termsVersion: TERMS_VERSION,
+    termsAcceptedAt: '2026-12-27T22:00:00Z',
+  },
   newAccount: true,
 };
 
@@ -58,6 +66,8 @@ describe('LoginPageComponent', () => {
 
   const text = (): string => (fixture.nativeElement as HTMLElement).textContent ?? '';
   const alert = (): HTMLElement | null => (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+  const consentCheckbox = (): HTMLInputElement | null =>
+    (fixture.nativeElement as HTMLElement).querySelector('#terms-consent-checkbox');
 
   it('affiche le titre de connexion par défaut', async () => {
     await setup();
@@ -74,13 +84,63 @@ describe('LoginPageComponent', () => {
     expect(fixture.nativeElement.querySelector('input[type="email"], input[type="password"]')).toBeNull();
   });
 
-  it('connecte l’utilisateur puis l’envoie sur /app en signalant un nouveau compte', async () => {
+  it('lie « conditions d’utilisation » vers /conditions-utilisation en mode signin', async () => {
+    await setup({ mode: 'signin' });
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a[href="/conditions-utilisation"]');
+    expect(link).toBeTruthy();
+    expect(consentCheckbox()).toBeNull();
+  });
+
+  it('exige une case Clickwrap non pré-cochée en mode signup et bloque Google tant qu’elle n’est pas cochée', async () => {
+    await setup({ mode: 'signup' });
+    const checkbox = consentCheckbox();
+    expect(checkbox).toBeTruthy();
+    expect(checkbox!.checked).toBe(false);
+    expect(text()).toContain('50 000 €');
+    expect(text()).toContain('100 000 €');
+    expect(fixture.nativeElement.querySelector('a[href="/conditions-utilisation"]')).toBeTruthy();
+
+    authState.next(googleUser('google-id-token'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(loginWithGoogle).not.toHaveBeenCalled();
+    expect(alert()?.textContent).toContain('accepter les conditions');
+  });
+
+  it('transmet TERMS_VERSION après cochage de la case Clickwrap en mode signup', async () => {
+    await setup({ mode: 'signup' });
+    const checkbox = consentCheckbox()!;
+    checkbox.click();
+    fixture.detectChanges();
+
+    authState.next(googleUser('google-id-token'));
+    await fixture.whenStable();
+
+    expect(loginWithGoogle).toHaveBeenCalledWith('google-id-token', TERMS_VERSION);
+    expect(navigateByUrl).toHaveBeenCalledWith('/app', { state: { newAccount: true } });
+  });
+
+  it('connecte l’utilisateur existant puis l’envoie sur /app en mode signin', async () => {
     await setup();
     authState.next(googleUser('google-id-token'));
     await fixture.whenStable();
 
-    expect(loginWithGoogle).toHaveBeenCalledWith('google-id-token');
+    expect(loginWithGoogle).toHaveBeenCalledWith('google-id-token', undefined);
     expect(navigateByUrl).toHaveBeenCalledWith('/app', { state: { newAccount: true } });
+  });
+
+  it('affiche la case Clickwrap si l’API renvoie terms_not_accepted sur /connexion', async () => {
+    await setup({ mode: 'signin' });
+    loginWithGoogle.mockRejectedValueOnce(new AuthError('terms_not_accepted'));
+    authState.next(googleUser('tok'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(consentCheckbox()).toBeTruthy();
+    expect(consentCheckbox()!.checked).toBe(false);
+    expect(alert()?.textContent).toContain('accepter les conditions');
+    expect(navigateByUrl).not.toHaveBeenCalled();
   });
 
   it('respecte le paramètre retour vers une page de l’espace connecté', async () => {

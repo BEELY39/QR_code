@@ -9,6 +9,7 @@ public class GoogleLoginException extends RuntimeException {
 
 		INVALID_GOOGLE_TOKEN(HttpStatus.UNAUTHORIZED, "invalid_google_token"),
 		EMAIL_NOT_VERIFIED(HttpStatus.FORBIDDEN, "email_not_verified"),
+		TERMS_NOT_ACCEPTED(HttpStatus.BAD_REQUEST, "terms_not_accepted"),
 		GOOGLE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "google_unavailable");
 
 		private final HttpStatus status;

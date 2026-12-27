@@ -35,30 +35,59 @@
         </h1>
         <p class="m-0 text-[15px] leading-[1.5] text-light-on-surface-variant">
           @if (isSignup()) {
-            Gratuit. Débloquez les QR codes dynamiques, vos campagnes et vos statistiques de scan.
+            Gratuit sous conditions. Débloquez les QR codes dynamiques, vos campagnes et vos statistiques de scan.
           } @else {
             Bon retour sur QRCraft. Retrouvez vos QR codes dynamiques, vos campagnes et vos statistiques de scan.
           }
         </p>
       </div>
 
+      <!-- Case Clickwrap obligatoire non pré-cochée en mode inscription (ou si nouveau compte tenté sur /connexion) -->
+      @if (requiresTermsCheckbox()) {
+        <label
+          for="terms-consent-checkbox"
+          class="flex cursor-pointer items-start gap-3 rounded-2xl border border-light-outline-variant bg-light-surface-container-low p-4 text-left text-[13px] leading-[1.55] text-light-on-surface-variant transition-colors hover:border-light-primary/50">
+          <input
+            id="terms-consent-checkbox"
+            type="checkbox"
+            [checked]="isTermsAccepted()"
+            (change)="toggleTermsConsent($event)"
+            class="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-light-primary" />
+          <span>
+            J’accepte les
+            <a routerLink="/conditions-utilisation" class="font-semibold text-light-primary hover:underline">conditions d’utilisation</a>
+            <span class="font-qc-mono text-[11px] text-light-on-surface-variant"> (v.&nbsp;{{ termsVersion }})</span>
+            — incluant le seuil commerçants de <strong class="text-light-on-surface">50 000 € HT</strong>, l’attribution créateurs et le seuil YouTubeurs de <strong class="text-light-on-surface">100 000 € HT</strong> — ainsi que la
+            <a routerLink="/confidentialite" class="font-semibold text-light-primary hover:underline">politique de confidentialité</a>.
+          </span>
+        </label>
+      }
+
       @if (googleConfigured) {
-        <div class="flex min-h-[52px] items-center justify-center" [attr.aria-busy]="busy()">
-          @defer (on immediate) {
-            <asl-google-signin-button
-              type="standard"
-              size="large"
-              shape="pill"
-              theme="outline"
-              locale="fr"
-              [text]="isSignup() ? 'signup_with' : 'signin_with'"
-            />
-          } @placeholder {
-            <span class="flex h-[52px] w-full items-center justify-center rounded-full border border-light-outline-variant bg-light-surface-container-low text-[14px] font-semibold text-light-on-surface-variant">
-              Chargement de Google…
-            </span>
-          }
-        </div>
+        @if (canProceedWithGoogle()) {
+          <div class="flex min-h-[52px] items-center justify-center" [attr.aria-busy]="busy()">
+            @defer (on immediate) {
+              <asl-google-signin-button
+                type="standard"
+                size="large"
+                shape="pill"
+                theme="outline"
+                locale="fr"
+                [text]="isSignup() ? 'signup_with' : 'signin_with'"
+              />
+            } @placeholder {
+              <span class="flex h-[52px] w-full items-center justify-center rounded-full border border-light-outline-variant bg-light-surface-container-low text-[14px] font-semibold text-light-on-surface-variant">
+                Chargement de Google…
+              </span>
+            }
+          </div>
+        } @else {
+          <div
+            aria-disabled="true"
+            class="flex min-h-[52px] items-center justify-center rounded-full border border-dashed border-light-outline-variant bg-light-surface-container-low px-4 text-center text-[13px] font-medium text-light-on-surface-variant">
+            Cochez la case ci-dessus pour activer la création de compte avec Google.
+          </div>
+        }
       } @else {
         <p class="m-0 rounded-qc-md border border-light-outline-variant bg-light-surface-container-low px-4 py-3 text-center text-[14px] text-light-on-surface-variant">
           Connexion Google non configurée.
@@ -71,12 +100,14 @@
         </p>
       }
 
-      <div class="rounded-2xl bg-light-surface-container-low px-4 py-3 text-center text-[13px] leading-[1.55] text-light-on-surface-variant">
-        {{ isSignup() ? 'En créant un compte' : 'En vous connectant' }}, vous acceptez les
-        <a routerLink="/mentions-legales" class="font-semibold text-light-primary hover:underline">conditions d’utilisation</a>
-        et la
-        <a routerLink="/confidentialite" class="font-semibold text-light-primary hover:underline">politique de confidentialité</a>.
-      </div>
+      @if (!requiresTermsCheckbox()) {
+        <div class="rounded-2xl bg-light-surface-container-low px-4 py-3 text-center text-[13px] leading-[1.55] text-light-on-surface-variant">
+          En vous connectant, vous restez soumis aux
+          <a routerLink="/conditions-utilisation" class="font-semibold text-light-primary hover:underline">conditions d’utilisation</a>
+          et à la
+          <a routerLink="/confidentialite" class="font-semibold text-light-primary hover:underline">politique de confidentialité</a>.
+        </div>
+      }
 
       <p class="m-0 border-t border-light-outline-variant pt-4 text-center text-[15px] text-light-on-surface-variant">
         @if (isSignup()) {
@@ -90,7 +121,7 @@
     </section>
 
     <p class="mt-6 text-center text-[12px] font-medium text-light-on-surface-variant">
-      Connexion chiffrée · Conforme RGPD · Sans engagement
+      Connexion chiffrée · Conforme RGPD · Gratuit sous conditions
     </p>
   </main>
 </div>
