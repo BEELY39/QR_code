@@ -1,6 +1,7 @@
 package fr.qrcodecraft.api.user;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -17,8 +18,8 @@ import org.springframework.test.context.ActiveProfiles;
 import fr.qrcodecraft.api.TestcontainersConfiguration;
 
 /**
- * US1 — création ou mise à jour du compte depuis l'identité Google, sans doublon
- * (FR-001 à FR-003, SC-002). Catégorie 2, contre un vrai PostgreSQL.
+ * US1 / US4 — création ou mise à jour du compte depuis l'identité Google, sans doublon,
+ * avec preuve d'acceptation Clickwrap des CGU (version + horodatage UTC, zéro IP). Catégorie 2.
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -40,8 +41,9 @@ class UserServiceTests {
 	}
 
 	@Test
-	void firstLoginCreatesTheAccount() {
-		UserService.LoginResult result = serviceAt(T0).loginWithGoogle(identity("a@example.com", "Alice", "https://img/a"));
+	void firstLoginCreatesTheAccountWithTermsAcceptanceProof() {
+		UserService.LoginResult result = serviceAt(T0)
+			.loginWithGoogle(identity("a@example.com", "Alice", "https://img/a"), TermsVersion.CURRENT);
 
 		assertThat(result.newAccount()).isTrue();
 		User user = repository.findByGoogleSubject("google-sub-1").orElseThrow();
@@ -50,14 +52,34 @@ class UserServiceTests {
 		assertThat(user.getPictureUrl()).isEqualTo("https://img/a");
 		assertThat(user.getCreatedAt()).isEqualTo(T0);
 		assertThat(user.getLastLoginAt()).isEqualTo(T0);
+		assertThat(user.getTermsVersion()).isEqualTo(TermsVersion.CURRENT);
+		assertThat(user.getTermsAcceptedAt()).isEqualTo(T0);
 	}
 
 	@Test
-	void nextLoginFindsTheSameAccountAndRefreshesProfile() {
-		User created = serviceAt(T0).loginWithGoogle(identity("a@example.com", "Alice", "https://img/a")).user();
+	void firstLoginWithoutCurrentTermsVersionIsRejectedWithoutCreatingAccount() {
+		assertThatThrownBy(() -> serviceAt(T0).loginWithGoogle(identity("a@example.com", "Alice", null), null))
+			.isInstanceOf(GoogleLoginException.class)
+			.extracting(ex -> ((GoogleLoginException) ex).reason())
+			.isEqualTo(GoogleLoginException.Reason.TERMS_NOT_ACCEPTED);
+
+		assertThatThrownBy(() -> serviceAt(T0).loginWithGoogle(identity("a@example.com", "Alice", null), "2020-01-01"))
+			.isInstanceOf(GoogleLoginException.class)
+			.extracting(ex -> ((GoogleLoginException) ex).reason())
+			.isEqualTo(GoogleLoginException.Reason.TERMS_NOT_ACCEPTED);
+
+		assertThat(repository.count()).isZero();
+	}
+
+	@Test
+	void nextLoginFindsTheSameAccountAndRefreshesProfileWithoutRequiringTermsAgain() {
+		User created = serviceAt(T0)
+			.loginWithGoogle(identity("a@example.com", "Alice", "https://img/a"), TermsVersion.CURRENT)
+			.user();
 		Instant later = T0.plus(3, ChronoUnit.DAYS);
 
-		UserService.LoginResult result = serviceAt(later).loginWithGoogle(identity("a@example.com", "Alice B.", "https://img/b"));
+		UserService.LoginResult result = serviceAt(later)
+			.loginWithGoogle(identity("a@example.com", "Alice B.", "https://img/b"), null);
 
 		assertThat(result.newAccount()).isFalse();
 		assertThat(result.user().getId()).isEqualTo(created.getId());
@@ -66,13 +88,35 @@ class UserServiceTests {
 		assertThat(user.getPictureUrl()).isEqualTo("https://img/b");
 		assertThat(user.getCreatedAt()).isEqualTo(T0);
 		assertThat(user.getLastLoginAt()).isEqualTo(later);
+		assertThat(user.getTermsVersion()).isEqualTo(TermsVersion.CURRENT);
+		assertThat(user.getTermsAcceptedAt()).isEqualTo(T0);
+	}
+
+	@Test
+	void legacyAccountAcceptingCurrentTermsPersistsVersionAndTimestamp() {
+		User legacy = repository.saveAndFlush(User.fromGoogle(identity("a@example.com", "Alice", null), T0));
+		assertThat(legacy.getTermsVersion()).isNull();
+		assertThat(legacy.getTermsAcceptedAt()).isNull();
+
+		Instant later = T0.plus(1, ChronoUnit.DAYS);
+		UserService.LoginResult result = serviceAt(later)
+			.loginWithGoogle(identity("a@example.com", "Alice", null), TermsVersion.CURRENT);
+
+		assertThat(result.newAccount()).isFalse();
+		User refreshed = repository.findById(legacy.getId()).orElseThrow();
+		assertThat(refreshed.getTermsVersion()).isEqualTo(TermsVersion.CURRENT);
+		assertThat(refreshed.getTermsAcceptedAt()).isEqualTo(later);
 	}
 
 	@Test
 	void changedEmailStillFindsTheAccountByGoogleSubject() {
-		User created = serviceAt(T0).loginWithGoogle(identity("old@example.com", "Alice", null)).user();
+		User created = serviceAt(T0)
+			.loginWithGoogle(identity("old@example.com", "Alice", null), TermsVersion.CURRENT)
+			.user();
 
-		User again = serviceAt(T0.plusSeconds(60)).loginWithGoogle(identity("new@example.com", "Alice", null)).user();
+		User again = serviceAt(T0.plusSeconds(60))
+			.loginWithGoogle(identity("new@example.com", "Alice", null), null)
+			.user();
 
 		assertThat(again.getId()).isEqualTo(created.getId());
 		assertThat(repository.findById(created.getId()).orElseThrow().getEmail()).isEqualTo("new@example.com");
@@ -81,7 +125,7 @@ class UserServiceTests {
 	@Test
 	void twentyLoginsNeverCreateDuplicates() {
 		for (int i = 0; i < 20; i++) {
-			serviceAt(T0.plusSeconds(i)).loginWithGoogle(identity("a@example.com", "Alice", null));
+			serviceAt(T0.plusSeconds(i)).loginWithGoogle(identity("a@example.com", "Alice", null), TermsVersion.CURRENT);
 		}
 
 		assertThat(repository.count()).isEqualTo(1);

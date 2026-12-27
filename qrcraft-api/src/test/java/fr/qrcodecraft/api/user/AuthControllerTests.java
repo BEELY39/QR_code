@@ -28,8 +28,9 @@ import fr.qrcodecraft.api.TestcontainersConfiguration;
 import fr.qrcodecraft.api.security.TestGoogleKeys;
 
 /**
- * US1 — {@code POST /api/auth/google} : création ou connexion, cookie de session, refus de toute
- * preuve invalide sans toucher aux comptes (contracts/auth-api.md, SC-003). Catégorie 3.
+ * US1 / US4 — {@code POST /api/auth/google} : création avec preuve Clickwrap CGU, connexion,
+ * cookie de session, refus de toute preuve invalide ou CGU non acceptées sans toucher aux comptes.
+ * Catégorie 3.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -62,18 +63,33 @@ class AuthControllerTests {
 	}
 
 	private ResultActions login(String credential) throws Exception {
-		String body = credential == null ? "{}" : "{\"credential\":\"" + credential + "\"}";
+		return login(credential, TermsVersion.CURRENT);
+	}
+
+	private ResultActions login(String credential, String termsVersion) throws Exception {
+		String body;
+		if (credential == null) {
+			body = "{}";
+		}
+		else if (termsVersion == null) {
+			body = "{\"credential\":\"" + credential + "\"}";
+		}
+		else {
+			body = "{\"credential\":\"" + credential + "\",\"termsVersion\":\"" + termsVersion + "\"}";
+		}
 		return mockMvc.perform(post("/api/auth/google").contentType(MediaType.APPLICATION_JSON).content(body));
 	}
 
 	@Test
-	void firstLoginCreatesAccountAndSetsSessionCookie() throws Exception {
-		MvcResult result = login(TestGoogleKeys.validToken("sub-1", "a@example.com"))
+	void firstLoginCreatesAccountPersistsTermsProofAndSetsSessionCookie() throws Exception {
+		MvcResult result = login(TestGoogleKeys.validToken("sub-1", "a@example.com"), TermsVersion.CURRENT)
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.newAccount").value(true))
 			.andExpect(jsonPath("$.user.email").value("a@example.com"))
 			.andExpect(jsonPath("$.user.displayName").value("Prénom Nom"))
 			.andExpect(jsonPath("$.user.id").isNotEmpty())
+			.andExpect(jsonPath("$.user.termsVersion").value(TermsVersion.CURRENT))
+			.andExpect(jsonPath("$.user.termsAcceptedAt").isNotEmpty())
 			.andReturn();
 
 		String setCookie = result.getResponse().getHeader(HttpHeaders.SET_COOKIE);
@@ -83,15 +99,41 @@ class AuthControllerTests {
 		assertThat(token).isNotBlank();
 		assertThat(result.getResponse().getContentAsString()).doesNotContain(token);
 		assertThat(repository.count()).isEqualTo(1);
+		User saved = repository.findByGoogleSubject("sub-1").orElseThrow();
+		assertThat(saved.getTermsVersion()).isEqualTo(TermsVersion.CURRENT);
+		assertThat(saved.getTermsAcceptedAt()).isNotNull();
 	}
 
 	@Test
-	void secondLoginIsNotANewAccount() throws Exception {
-		login(TestGoogleKeys.validToken("sub-1", "a@example.com")).andExpect(status().isOk());
+	void firstLoginWithoutTermsVersionIsRejectedWithTermsNotAccepted() throws Exception {
+		MvcResult result = login(TestGoogleKeys.validToken("sub-1", "a@example.com"), null)
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.error").value("terms_not_accepted"))
+			.andReturn();
 
-		login(TestGoogleKeys.validToken("sub-1", "a@example.com"))
+		assertThat(result.getResponse().getHeader(HttpHeaders.SET_COOKIE)).isNull();
+		assertThat(repository.count()).isZero();
+	}
+
+	@Test
+	void firstLoginWithOutdatedTermsVersionIsRejectedWithTermsNotAccepted() throws Exception {
+		MvcResult result = login(TestGoogleKeys.validToken("sub-1", "a@example.com"), "2020-01-01")
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.error").value("terms_not_accepted"))
+			.andReturn();
+
+		assertThat(result.getResponse().getHeader(HttpHeaders.SET_COOKIE)).isNull();
+		assertThat(repository.count()).isZero();
+	}
+
+	@Test
+	void secondLoginIsNotANewAccountAndDoesNotRequireTermsVersion() throws Exception {
+		login(TestGoogleKeys.validToken("sub-1", "a@example.com"), TermsVersion.CURRENT).andExpect(status().isOk());
+
+		login(TestGoogleKeys.validToken("sub-1", "a@example.com"), null)
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.newAccount").value(false));
+			.andExpect(jsonPath("$.newAccount").value(false))
+			.andExpect(jsonPath("$.user.termsVersion").value(TermsVersion.CURRENT));
 		assertThat(repository.count()).isEqualTo(1);
 	}
 
@@ -167,7 +209,9 @@ class AuthControllerTests {
 
 	@Test
 	void logoutWithASessionAlsoClearsIt() throws Exception {
-		String setCookie = login(TestGoogleKeys.validToken("sub-1", "a@example.com")).andReturn().getResponse()
+		String setCookie = login(TestGoogleKeys.validToken("sub-1", "a@example.com"), TermsVersion.CURRENT)
+			.andReturn()
+			.getResponse()
 			.getHeader(HttpHeaders.SET_COOKIE);
 		String token = setCookie.substring("qrcraft_session=".length(), setCookie.indexOf(';'));
 

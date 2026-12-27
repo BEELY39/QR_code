@@ -58,6 +58,30 @@ describe('AuthService', () => {
       expect(localStorage.getItem(HAS_SESSION_KEY)).toBe('true');
     });
 
+    it('envoie la version des CGU acceptée quand elle est fournie', async () => {
+      const pending = service.loginWithGoogle('google-id-token', '2026-12-27');
+
+      const req = http.expectOne(`${API}/api/auth/google`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ credential: 'google-id-token', termsVersion: '2026-12-27' });
+      expect(req.request.withCredentials).toBe(true);
+      req.flush({ user: USER, newAccount: true });
+
+      await expect(pending).resolves.toEqual({ user: USER, newAccount: true });
+    });
+
+    it('relaie le code terms_not_accepted renvoyé en 400 par l’API', async () => {
+      const pending = service.loginWithGoogle('google-id-token');
+
+      http
+        .expectOne(`${API}/api/auth/google`)
+        .flush({ error: 'terms_not_accepted' }, { status: 400, statusText: 'Bad Request' });
+
+      const error = await pending.catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(AuthError);
+      expect((error as AuthError).code).toBe('terms_not_accepted');
+    });
+
     it('reste anonyme et relaie le code d’erreur de l’API', async () => {
       const pending = service.loginWithGoogle('mauvais-jeton');
 
