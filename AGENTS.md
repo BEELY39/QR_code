@@ -225,15 +225,19 @@ Plan détaillé, justification et checklist complète dans [`docs/tracking-archi
   (12 tranches chronologiques de 2 h `00 h` → `22 h`, webhook CD Dokploy via
   `https://panel.qrcode-craft.fr` avec `X-GitHub-Event: push` + vérification `HTTP 200`).
   Jalon n° 10, epic #260, issue #259 fermées.
-- **023 — Conditions d'utilisation, licence commerciale à paliers & preuve Clickwrap** : implémentée
-  localement sur `feat/023-conditions-utilisation-licence-pro` (144/144 tests back-end Testcontainers PG 17,
-  266/266 tests Vitest, build SSG `/conditions-utilisation` vert). Page dédiée
-  `/conditions-utilisation` (4 paliers : < 50 000 € HT libre, > 50 000 € HT attribution ou licence
-  forfaitaire, créateurs < 100 000 € HT lien `qrcode-craft.fr`, YouTubeurs > 100 000 € HT sponsoring
-  & rétribution ; délai régularisation 30 j, préavis 30 j, indemnité B2B 40 €, CPI, Data Act),
-  Clickwrap non pré-coché sur `/inscription` + reprise `terms_not_accepted` sur `/connexion`,
-  migration Flyway `V5__add_terms_acceptance_to_users.sql` (`terms_version`, `terms_accepted_at`,
-  zéro IP stockée), maillage footer / `/mentions-legales` / Studio.
-  Jalon n° 11, epic #268, issues #265 – #267 et #269.
-- **Suite prévue** : validation/PR du Sprint 023 vers `dev` puis `main`, puis **Sprint 018**
+- **023 — Conditions d'utilisation, licence commerciale à paliers & preuve Clickwrap** : PR
+  [#270](https://github.com/BEELY39/QR_code/pull/270) (`dev`) et PR
+  [#271](https://github.com/BEELY39/QR_code/pull/271) (`main`) **fusionnées et en production**
+  (page SSG `/conditions-utilisation`, Clickwrap `/inscription`, Flyway V5 `terms_version` &
+  `terms_accepted_at` sans IP). Jalon n° 11, epic #268, issues #265 – #267 et #269 fermées.
+- **024 — Refonte CGU sur budget campagne (> 50 k€ HT) & sponsoring (> 100 k€ HT) — forfait 500 € HT** :
+  implémentée localement sur `feat/024-cgu-budget-campagne-sponsoring` (144/144 tests back-end
+  Testcontainers PG 17, 266/266 tests Vitest, build SSG vert). Version CGU incrémentée à
+  `2026-12-28` (`TermsVersion.CURRENT` + `TERMS_VERSION`), assiette recalée sur le budget média
+  d'opération (> 50 000 € HT : attribution ou forfait fixe **500 € HT**, art. 1163 C. civ.) et
+  rémunération sponsoring créateur/YouTubeur (> 100 000 € HT : forfait fixe **500 € HT** + lien,
+  Loi Influenceurs 2026), distinction QR statique (`ISO/IEC 18004`) vs QR dynamique (seuil indicatif
+  `25 000 scans / mois` avec préavis 30 j), commerces locaux 100 % gratuits quel que soit leur CA.
+  Jalon n° 12, epic #274, issues #272 – #273.
+- **Suite prévue** : validation/PR du Sprint 024 vers `dev` puis `main`, puis **Sprint 018**
   (`Campaign`, emplacements déclarés, tags, UTM, A/B testing).

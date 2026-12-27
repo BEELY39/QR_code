@@ -117,7 +117,7 @@ class AuthControllerTests {
 
 	@Test
 	void firstLoginWithOutdatedTermsVersionIsRejectedWithTermsNotAccepted() throws Exception {
-		MvcResult result = login(TestGoogleKeys.validToken("sub-1", "a@example.com"), "2020-01-01")
+		MvcResult result = login(TestGoogleKeys.validToken("sub-1", "a@example.com"), "2026-12-27")
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.error").value("terms_not_accepted"))
 			.andReturn();

@@ -56,7 +56,7 @@ export class TermsOfUseComponent {
     inject(SeoService).updatePageSeo({
       title: "Conditions d'utilisation & Licence — QRCraft",
       description:
-        "Conditions générales d'utilisation de QRCraft (Gratuit sous conditions) : seuil 50 000 € HT commerçants, attribution créateurs, seuil 100 000 € HT YouTubeurs et portabilité des données.",
+        "Conditions générales d'utilisation de QRCraft (Gratuit sous conditions) : gratuit pour les usages courants et commerces locaux, forfait fixe 500 € HT au-delà de 50 000 € HT de budget campagne ou 100 000 € HT de sponsoring créateur, et portabilité Data Act.",
       canonicalUrl: `${SITE_URL}/conditions-utilisation/`,
     });
   }

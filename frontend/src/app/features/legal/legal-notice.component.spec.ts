@@ -43,6 +43,7 @@ describe('LegalNoticeComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     const ipSection = el.querySelector('#propriete');
     expect(ipSection?.textContent).toContain('50 000 €');
+    expect(ipSection?.textContent).toContain('campagne');
     expect(ipSection?.querySelector('a[href="/conditions-utilisation"]')).toBeTruthy();
   });
 });
