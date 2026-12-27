@@ -122,6 +122,9 @@ export type AnalyticsLoadState =
   | { readonly kind: 'error'; readonly message: string };
 
 export const HOURLY_AXIS_LABELS: readonly string[] = [
+  '00 h',
+  '02 h',
+  '04 h',
   '06 h',
   '08 h',
   '10 h',
@@ -131,7 +134,6 @@ export const HOURLY_AXIS_LABELS: readonly string[] = [
   '18 h',
   '20 h',
   '22 h',
-  '00 h',
 ] as const;
 
 export const VELOCITY_AXIS_LABELS: readonly string[] = [
@@ -177,7 +179,7 @@ export const EMPTY_DASHBOARD_ANALYTICS: DashboardAnalyticsSnapshot = {
     trackingCode: 'MULTI-QR',
     verificationNote: 'Bilan vérifié en temps réel',
   },
-  hourlySeries: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  hourlySeries: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   velocitySeries: [0, 0, 0, 0, 0, 0],
 };
 
@@ -220,6 +222,6 @@ export const STATIC_DASHBOARD_ANALYTICS_DEFAULT: DashboardAnalyticsSnapshot = {
     trackingCode: 'QRCRAFT',
     verificationNote: 'Bilan vérifié sur les 7 derniers jours',
   },
-  hourlySeries: [40, 70, 140, 260, 210, 330, 540, 1040, 620, 168],
+  hourlySeries: [82, 48, 38, 40, 70, 140, 260, 210, 330, 540, 1040, 620],
   velocitySeries: [110, 1040, 610, 380, 220, 95],
 };
