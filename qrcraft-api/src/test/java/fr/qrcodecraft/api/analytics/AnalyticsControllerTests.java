@@ -139,9 +139,9 @@ class AnalyticsControllerTests {
 			.andExpect(jsonPath("$.iosPct").value(0))
 			.andExpect(jsonPath("$.androidPct").value(0))
 			.andExpect(jsonPath("$.desktopPct").value(0))
-			.andExpect(jsonPath("$.hourlySeries.length()").value(10))
-			.andExpect(jsonPath("$.hourlySeries[0].label").value("06 h"))
-			.andExpect(jsonPath("$.hourlySeries[9].label").value("00 h"))
+			.andExpect(jsonPath("$.hourlySeries.length()").value(12))
+			.andExpect(jsonPath("$.hourlySeries[0].label").value("00 h"))
+			.andExpect(jsonPath("$.hourlySeries[11].label").value("22 h"))
 			.andExpect(jsonPath("$.velocitySeries.length()").value(6));
 	}
 

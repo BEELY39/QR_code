@@ -16,15 +16,15 @@ describe('AnalyticsCurveCardComponent', () => {
     fixture.detectChanges();
   });
 
-  it('affiche les 4 créneaux pastel et la courbe SVG interactive (10 points de 06 h à 00 h)', () => {
+  it('affiche les 4 créneaux pastel et la courbe SVG interactive (12 points sur 24 h de 00 h à 22 h)', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.textContent).toContain('Courbe des scans');
     expect(el.textContent).toContain('Nuit · 0h–6h');
     expect(el.textContent).toContain('Soirée · 18h–0h');
-    expect(el.querySelectorAll('[data-testid="curve-point"]').length).toBe(10);
+    expect(el.querySelectorAll('[data-testid="curve-point"]').length).toBe(12);
   });
 
-  it('bascule entre Par heure (10 points) et Après publication (6 points) et change la période', () => {
+  it('bascule entre Par heure (12 points) et Après publication (6 points) et change la période', () => {
     const el: HTMLElement = fixture.nativeElement;
     const velocityBtn = el.querySelector<HTMLButtonElement>('[data-mode="velocity"]')!;
     velocityBtn.click();
@@ -46,7 +46,7 @@ describe('AnalyticsCurveCardComponent', () => {
 
     const tooltip = el.querySelector('#curve-tooltip');
     expect(tooltip).not.toBeNull();
-    expect(tooltip?.textContent).toContain('06 h');
+    expect(tooltip?.textContent).toContain('00 h');
     expect(fixture.componentInstance.formatScans(1)).toBe('1 scan');
     expect(fixture.componentInstance.formatScans(2)).toBe('2 scans');
   });

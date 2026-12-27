@@ -30,6 +30,9 @@ const SAMPLE_OVERVIEW: AnalyticsApiOverview = {
   recommendationTitle: 'Publiez vers 18 h 00 pour maximiser le pic',
   recommendationDesc: '60 % des scans arrivent dans les 3 h suivant la mise en ligne.',
   hourlySeries: [
+    { label: '00 h', scans: 1 },
+    { label: '02 h', scans: 0 },
+    { label: '04 h', scans: 0 },
     { label: '06 h', scans: 1 },
     { label: '08 h', scans: 2 },
     { label: '10 h', scans: 4 },
@@ -39,7 +42,6 @@ const SAMPLE_OVERVIEW: AnalyticsApiOverview = {
     { label: '18 h', scans: 7 },
     { label: '20 h', scans: 10 },
     { label: '22 h', scans: 2 },
-    { label: '00 h', scans: 1 },
   ],
   velocitySeries: [
     { label: 'Sortie', scans: 12 },
@@ -105,7 +107,7 @@ describe('DashboardAnalyticsService (Catégorie 2)', () => {
       { code: 'FR', flag: '🇫🇷', name: 'France', scans: 34, sharePct: 80 },
       { code: 'BE', flag: '🇧🇪', name: 'Belgique', scans: 8, sharePct: 20 },
     ]);
-    expect(snapshot.hourlySeries).toEqual([1, 2, 4, 6, 4, 5, 7, 10, 2, 1]);
+    expect(snapshot.hourlySeries).toEqual([1, 0, 0, 1, 2, 4, 6, 4, 5, 7, 10, 2]);
     expect(snapshot.velocitySeries).toEqual([12, 15, 7, 4, 3, 1]);
   });
 
