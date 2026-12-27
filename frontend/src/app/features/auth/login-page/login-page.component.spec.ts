@@ -98,6 +98,8 @@ describe('LoginPageComponent', () => {
     expect(checkbox!.checked).toBe(false);
     expect(text()).toContain('50 000 €');
     expect(text()).toContain('100 000 €');
+    expect(text()).toContain('campagne');
+    expect(text()).toContain('sponsoring');
     expect(fixture.nativeElement.querySelector('a[href="/conditions-utilisation"]')).toBeTruthy();
 
     authState.next(googleUser('google-id-token'));
