@@ -79,7 +79,7 @@ Sur votre instance PostgreSQL partagée dans Dokploy (ne créez **pas** un secon
 | `SPRING_DATASOURCE_USERNAME` | **Oui** | `qrcraft` |
 | `SPRING_DATASOURCE_PASSWORD` | **Oui** | `<MOT_DE_PASSE_FORT>` |
 | `QRCRAFT_SECURITY_JWT_SECRET` | **Oui** | Clé aléatoire ≥ 32 octets (`openssl rand -base64 48`) |
-| `QRCRAFT_SECURITY_GOOGLE_CLIENT_ID` | **Oui** | `984838546224-vnk721eak0da8nhvvht54jhdtkoq8cce.apps.googleusercontent.com` |
+| `QRCRAFT_SECURITY_GOOGLE_CLIENT_ID` | **Oui** | `553704269367-ol6hq1tjfkihd9o8b0ehestbajk3q9pm.apps.googleusercontent.com` |
 | `QRCRAFT_PUBLIC_BASE_URL` | **Recommandée** | `https://r.qrcode-craft.fr` *(ou `https://api.qrcode-craft.fr`)* |
 | `QRCRAFT_GEOIP_DATABASE_PATH` | **Recommandée** | `/data/geoip/dbip-city-lite.mmdb` |
 | `QRCRAFT_CORS_ALLOWED_ORIGINS` | Optionnelle | `https://qrcode-craft.fr,https://www.qrcode-craft.fr` *(défaut)* |

@@ -37,7 +37,7 @@ Avec ces seules portées, Google n'exige pas de validation de l'application.
 `http://localhost` sans port est exigé par Google, en plus de `http://localhost:4200`, pour afficher
 le bouton en développement.
 
-Identifiant en service : `984838546224-vnk721eak0da8nhvvht54jhdtkoq8cce.apps.googleusercontent.com`.
+Identifiant en service : `553704269367-ol6hq1tjfkihd9o8b0ehestbajk3q9pm.apps.googleusercontent.com`.
 
 ## 3. Ce qui est public, ce qui est secret
 

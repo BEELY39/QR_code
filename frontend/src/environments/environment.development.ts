@@ -2,5 +2,5 @@
 export const environment = {
   production: false,
   apiBaseUrl: 'http://localhost:8081',
-  googleClientId: '984838546224-vnk721eak0da8nhvvht54jhdtkoq8cce.apps.googleusercontent.com',
+  googleClientId: '553704269367-ol6hq1tjfkihd9o8b0ehestbajk3q9pm.apps.googleusercontent.com',
 };

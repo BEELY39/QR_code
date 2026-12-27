@@ -6,5 +6,5 @@
 export const environment = {
   production: true,
   apiBaseUrl: 'https://api.qrcode-craft.fr',
-  googleClientId: '984838546224-vnk721eak0da8nhvvht54jhdtkoq8cce.apps.googleusercontent.com',
+  googleClientId: '553704269367-ol6hq1tjfkihd9o8b0ehestbajk3q9pm.apps.googleusercontent.com',
 };
