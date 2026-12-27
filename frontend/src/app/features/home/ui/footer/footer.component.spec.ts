@@ -29,6 +29,11 @@ describe('Footer', () => {
     expect(link.getAttribute('href')).toBe('/mentions-legales');
   });
 
+  it('should link to the terms of use page', () => {
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a[href="/conditions-utilisation"]');
+    expect(link).toBeTruthy();
+  });
+
   it('should contain no dead hash links ("#") or fake API promises', () => {
     const links: HTMLAnchorElement[] = Array.from(fixture.nativeElement.querySelectorAll('a'));
     for (const link of links) {

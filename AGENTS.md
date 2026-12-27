@@ -219,8 +219,21 @@ Plan détaillé, justification et checklist complète dans [`docs/tracking-archi
   « Audience principale », accord `1 scan` / `N scans`, et job CD `deploy-backend` dans
   `.github/workflows/ci.yml` (`DOKPLOY_WEBHOOK_URL` + healthcheck `/actuator/health`).
   Jalon n° 9, epic #255, issues #253 – #254 fermées.
-- **022 — Courbe horaire 24 h complète (`00 h` → `22 h`)** : implémentée sur
-  `feat/022-courbe-24h-complete` (12 tranches chronologiques exactes de 2 h de `00 h` à `22 h` dans
-  `AnalyticsService` et `AnalyticsCurveCardComponent`). Jalon n° 10, epic #260, issue #259.
-- **Suite prévue** : déploiement du Sprint 022 sur `main`, puis **Sprint 018** (`Campaign`,
-  emplacements déclarés, tags, UTM, A/B testing).
+- **022 — Courbe horaire 24 h complète (`00 h` → `22 h`) & CD Dokploy opérationnel** : PR
+  [#262](https://github.com/BEELY39/QR_code/pull/262) et PR
+  [#264](https://github.com/BEELY39/QR_code/pull/264) **fusionnées dans `main`** et **en production**
+  (12 tranches chronologiques de 2 h `00 h` → `22 h`, webhook CD Dokploy via
+  `https://panel.qrcode-craft.fr` avec `X-GitHub-Event: push` + vérification `HTTP 200`).
+  Jalon n° 10, epic #260, issue #259 fermées.
+- **023 — Conditions d'utilisation, licence commerciale à paliers & preuve Clickwrap** : implémentée
+  localement sur `feat/023-conditions-utilisation-licence-pro` (144/144 tests back-end Testcontainers PG 17,
+  266/266 tests Vitest, build SSG `/conditions-utilisation` vert). Page dédiée
+  `/conditions-utilisation` (4 paliers : < 50 000 € HT libre, > 50 000 € HT attribution ou licence
+  forfaitaire, créateurs < 100 000 € HT lien `qrcode-craft.fr`, YouTubeurs > 100 000 € HT sponsoring
+  & rétribution ; délai régularisation 30 j, préavis 30 j, indemnité B2B 40 €, CPI, Data Act),
+  Clickwrap non pré-coché sur `/inscription` + reprise `terms_not_accepted` sur `/connexion`,
+  migration Flyway `V5__add_terms_acceptance_to_users.sql` (`terms_version`, `terms_accepted_at`,
+  zéro IP stockée), maillage footer / `/mentions-legales` / Studio.
+  Jalon n° 11, epic #268, issues #265 – #267 et #269.
+- **Suite prévue** : validation/PR du Sprint 023 vers `dev` puis `main`, puis **Sprint 018**
+  (`Campaign`, emplacements déclarés, tags, UTM, A/B testing).

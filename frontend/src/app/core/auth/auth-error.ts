@@ -5,6 +5,7 @@ const API_CODES: readonly AuthErrorCode[] = [
   'invalid_request',
   'invalid_google_token',
   'email_not_verified',
+  'terms_not_accepted',
   'google_unavailable',
 ];
 
