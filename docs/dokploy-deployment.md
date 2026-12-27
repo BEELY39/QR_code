@@ -119,3 +119,21 @@ Mesure réelle effectuée sur l’image `qrcraft-api/Dockerfile` (`eclipse-temur
 2. Connexion Google sur `https://qrcode-craft.fr/connexion` depuis **Chrome desktop** ET **Safari iPhone** (validation du cookie `SameSite=Strict` + `Secure` entre `qrcode-craft.fr` et `api.qrcode-craft.fr`).
 3. Création d’un QR code URL dans `/app`, scan depuis un téléphone en **4G/5G** (IP publique) → vérifier la redirection `302`, l’incrément dans `/app`, et l’apparition du pays (`FR`) sans aucune IP en base (`SELECT * FROM scans LIMIT 5;`).
 4. Sur le VPS : `docker stats --no-stream` pour vérifier que la RAM reste confortablement sous la limite configurée.
+
+---
+
+## 8. Déploiement continu (CD) automatique à chaque mise à jour de `main`
+
+Le workflow `.github/workflows/ci.yml` inclut un job **`deploy-backend`** qui se lance **automatiquement après chaque push/fusion sur `main`**, uniquement si les tests front-end (`quality-gate`) **et** back-end (`backend-quality-gate`) sont 100 % verts.
+
+### Mise en place unique (1 minute, sans aucune clé SSH dans GitHub)
+1. Dans **Dokploy** → projet `backend shop` → application **`qrcraft-api`** → onglet **`Deployments`** :
+   - Copie l’URL affichée dans **`Webhook URL`** (format `http://<IP_VPS>:3000/api/deploy/<token>`).
+   - Laisse le toggle **`Autodeploy`** dans **General** sur **OFF** (pour éviter qu’un push non testé ne se déploie avant la fin de la CI).
+2. Dans **GitHub** (`BEELY39/QR_code`) → **Settings** → **Secrets and variables** → **Actions** → **New repository secret** :
+   - **Name** : `DOKPLOY_WEBHOOK_URL`
+   - **Secret** : colle ton `Webhook URL` Dokploy → **Add secret**.
+3. Désormais, à chaque fusion vers `main` :
+   - **Netlify** met automatiquement à jour le front-end `https://qrcode-craft.fr`,
+   - **GitHub Actions** exécute tous les tests, déclenche **Dokploy** (avec `MAVEN_OPTS="-Xmx384m"`), puis vérifie que `https://api.qrcode-craft.fr/actuator/health` répond **`UP`**.
+

@@ -1,4 +1,4 @@
-name: CI
+name: CI / CD
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   quality-gate:
@@ -66,3 +66,43 @@ jobs:
 
       - name: Build & Run Unit/Integration Tests
         run: chmod +x mvnw && ./mvnw -B clean verify
+
+  deploy-backend:
+    name: CD Backend (Deploy Dokploy VPS & Healthcheck)
+    runs-on: ubuntu-latest
+    needs: [quality-gate, backend-quality-gate]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Trigger Dokploy Webhook
+        env:
+          DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DOKPLOY_WEBHOOK_URL" ]; then
+            echo "::warning::Secret DOKPLOY_WEBHOOK_URL absent : ajoutez le Webhook URL de qrcraft-api dans Settings > Secrets and variables > Actions pour activer le déploiement automatique."
+            exit 0
+          fi
+          echo "Déclenchement du déploiement Dokploy..."
+          curl -fsS --max-time 30 -X POST -H "Content-Type: application/json" -d '{}' "$DOKPLOY_WEBHOOK_URL" > /dev/null
+          echo "Webhook Dokploy accepté."
+
+      - name: Verify Production Healthcheck (/actuator/health)
+        env:
+          DOKPLOY_WEBHOOK_URL: ${{ secrets.DOKPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -z "$DOKPLOY_WEBHOOK_URL" ]; then
+            exit 0
+          fi
+          echo "Attente du redémarrage du conteneur qrcraft-api..."
+          sleep 25
+          for i in $(seq 1 24); do
+            BODY=$(curl -fsS --max-time 5 "https://api.qrcode-craft.fr/actuator/health" || true)
+            if echo "$BODY" | grep -q '"status":"UP"'; then
+              echo "API production UP (tentative $i) : $BODY"
+              exit 0
+            fi
+            echo "Tentative $i/24 en attente..."
+            sleep 5
+          done
+          echo "::error::L'API production n'a pas répondu UP dans le délai imparti."
+          exit 1

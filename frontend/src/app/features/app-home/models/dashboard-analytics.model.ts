@@ -1,3 +1,7 @@
+import { CountryDisplayItem } from '../../../core/utils/country-format';
+
+export type { CountryDisplayItem };
+
 /**
  * Contrat typé des statistiques affichées sur le tableau de bord `/app`.
  * Alimenté en temps réel par `DashboardAnalyticsService` (`/api/analytics/overview`).
@@ -46,6 +50,7 @@ export interface DashboardAnalyticsSnapshot {
   readonly osSplitLabel: string;
   readonly topCountryLabel: string;
   readonly countryBreakdownLabel: string;
+  readonly countries: readonly CountryDisplayItem[];
   readonly timeSlots: TimeSlotBreakdown;
   readonly devices: DeviceBreakdown;
   readonly recommendationTitle: string;
@@ -117,6 +122,7 @@ export type AnalyticsLoadState =
   | { readonly kind: 'error'; readonly message: string };
 
 export const HOURLY_AXIS_LABELS: readonly string[] = [
+  '06 h',
   '08 h',
   '10 h',
   '12 h',
@@ -150,6 +156,7 @@ export const EMPTY_DASHBOARD_ANALYTICS: DashboardAnalyticsSnapshot = {
   osSplitLabel: 'iOS 0 % · Android 0 %',
   topCountryLabel: 'Aucune donnée',
   countryBreakdownLabel: 'Géolocalisation RGPD sans IP',
+  countries: [],
   timeSlots: {
     nightPct: '0 %',
     morningPct: '0 %',
@@ -170,7 +177,7 @@ export const EMPTY_DASHBOARD_ANALYTICS: DashboardAnalyticsSnapshot = {
     trackingCode: 'MULTI-QR',
     verificationNote: 'Bilan vérifié en temps réel',
   },
-  hourlySeries: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  hourlySeries: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   velocitySeries: [0, 0, 0, 0, 0, 0],
 };
 
@@ -185,8 +192,14 @@ export const STATIC_DASHBOARD_ANALYTICS_DEFAULT: DashboardAnalyticsSnapshot = {
   peakNote: '54 % des scans en soirée',
   mobileShareLabel: '91 %',
   osSplitLabel: 'iOS 48 % · Android 43 %',
-  topCountryLabel: 'France · 78 %',
-  countryBreakdownLabel: 'BE 12 % · CH 6 % · CA 4 %',
+  topCountryLabel: '🇫🇷 France · 78 %',
+  countryBreakdownLabel: '🇧🇪 BE 12 % · 🇨🇭 CH 6 % · 🇨🇦 CA 4 %',
+  countries: [
+    { code: 'FR', flag: '🇫🇷', name: 'France', scans: 2666, sharePct: 78 },
+    { code: 'BE', flag: '🇧🇪', name: 'Belgique', scans: 410, sharePct: 12 },
+    { code: 'CH', flag: '🇨🇭', name: 'Suisse', scans: 205, sharePct: 6 },
+    { code: 'CA', flag: '🇨🇦', name: 'Canada', scans: 137, sharePct: 4 },
+  ],
   timeSlots: {
     nightPct: '6 %',
     morningPct: '13 %',
@@ -207,6 +220,6 @@ export const STATIC_DASHBOARD_ANALYTICS_DEFAULT: DashboardAnalyticsSnapshot = {
     trackingCode: 'QRCRAFT',
     verificationNote: 'Bilan vérifié sur les 7 derniers jours',
   },
-  hourlySeries: [70, 140, 260, 210, 330, 540, 1040, 620, 208],
+  hourlySeries: [40, 70, 140, 260, 210, 330, 540, 1040, 620, 168],
   velocitySeries: [110, 1040, 610, 380, 220, 95],
 };

@@ -206,14 +206,17 @@ Plan détaillé, justification et checklist complète dans [`docs/tracking-archi
   `DashboardAnalyticsService` généré via Angular CLI, dynamisation des 12 modules de `/app`,
   liens courts cliquables (`QRCRAFT_PUBLIC_BASE_URL`) et accès mobile LAN (`allowedHosts` dev).
   Jalon n° 7, epic #245, issues #242 – #244.
-- **019 — Préparation production Dokploy, Netlify, CI & conformité RGPD/LCEN** : implémentée sur
-  `feat/019-deploiement-dokploy-netlify` (PR vers `dev`). `qrcraft-api/Dockerfile` multi-stage
-  `eclipse-temurin:21-jre-alpine` non-root + `.dockerignore`, mesure réelle `docker stats`
-  (`440.7 MiB / 512 MiB`, boot 9 s → plafond recommandé **768 MiB** sur Dokploy), repli `/r/*` en
-  `302!` sur Netlify (`netlify.toml` + `_redirects`), `NODE_VERSION = "22"`, `robots.txt` protégeant
-  `/app`/`/r/`/`/api/`, suppression de l'asset orphelin, conformité RGPD/LCEN (`/confidentialite`
-  OAuth Google + `qrcraft_session` + DB-IP, `/mentions-legales` Netlify + OVH SAS), CI GitHub
-  full-stack (front + Maven `clean verify` sur `dev` et `main`), et guide
-  [`docs/dokploy-deployment.md`](docs/dokploy-deployment.md). Jalon n° 8, epic #250, issues #247 – #249.
-- **Suite prévue** : mise en production coordonnée (`dev` → `main` + Dokploy VPS OVH), puis
-  **Sprint 018** (`Campaign`, emplacements déclarés, tags, UTM, A/B testing).
+- **019 — Préparation production Dokploy, Netlify, CI & conformité RGPD/LCEN** : PR
+  [#251](https://github.com/BEELY39/QR_code/pull/251) (vers `dev`) puis release PR
+  [#252](https://github.com/BEELY39/QR_code/pull/252) **fusionnée dans `main`** et **en production**
+  sur `https://qrcode-craft.fr`, `https://api.qrcode-craft.fr` et `https://r.qrcode-craft.fr`
+  (Dokploy `768 MiB`, `MAVEN_OPTS="-Xmx384m -XX:+UseSerialGC"`, DB-IP Lite `.mmdb` 120 Mo).
+  Jalon n° 8, epic #250, issues #247 – #249 fermées.
+- **020 — Audience pays avec drapeaux natifs & Courbe horaire 06 h–00 h** : implémentée sur
+  `feat/020-audience-drapeaux-et-courbe-06h` (PR vers `dev`). Utilitaire pur `country-format.ts`
+  (drapeaux Unicode ISO-2 + `Intl.DisplayNames(['fr'])`, 0 dépendance npm), infobulle détaillée
+  au survol/focus de la carte « Audience principale », axe horaire 24 h démarrant à `06 h`
+  (10 tranches `06 h` → `00 h`, nuit `00h–06h`) et accord singulier/pluriel (`1 scan` / `N scans`).
+  Jalon n° 9, epic #255, issues #253 – #254.
+- **Suite prévue** : déploiement du Sprint 020 sur `main`, puis **Sprint 018** (`Campaign`,
+  emplacements déclarés, tags, UTM, A/B testing).

@@ -35,7 +35,7 @@ public class AnalyticsService {
 	public static final String DEFAULT_TIME_ZONE = "Europe/Paris";
 
 	private static final List<String> HOURLY_LABELS = List.of(
-			"08 h", "10 h", "12 h", "14 h", "16 h", "18 h", "20 h", "22 h", "00 h");
+			"06 h", "08 h", "10 h", "12 h", "14 h", "16 h", "18 h", "20 h", "22 h", "00 h");
 
 	private static final List<String> VELOCITY_LABELS = List.of(
 			"Sortie", "+2 h", "+6 h", "+12 h", "+24 h", "+48 h");
@@ -218,6 +218,7 @@ public class AnalyticsService {
 
 	private static List<CurvePointDto> buildHourlySeries(Map<Integer, Long> hourMap) {
 		long[] buckets = new long[] {
+			sumHours(hourMap, 6, 7),
 			sumHours(hourMap, 8, 9),
 			sumHours(hourMap, 10, 11),
 			sumHours(hourMap, 12, 13),
@@ -226,7 +227,7 @@ public class AnalyticsService {
 			sumHours(hourMap, 18, 19),
 			sumHours(hourMap, 20, 21),
 			sumHours(hourMap, 22, 23),
-			sumHours(hourMap, 0, 7)
+			sumHours(hourMap, 0, 5)
 		};
 		List<CurvePointDto> series = new ArrayList<>(HOURLY_LABELS.size());
 		for (int i = 0; i < HOURLY_LABELS.size(); i++) {

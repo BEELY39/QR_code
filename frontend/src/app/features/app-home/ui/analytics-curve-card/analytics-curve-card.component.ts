@@ -49,7 +49,7 @@ export class AnalyticsCurveCardComponent {
     if (!peak || peak.value <= 0) {
       return 'Aucun scan enregistré sur cette période — survolez les points dès les premiers scans.';
     }
-    return `Survolez la courbe pour voir le détail · Pic à ${peak.label} (${peak.value.toLocaleString('fr-FR')} scans)`;
+    return `Survolez la courbe pour voir le détail · Pic à ${peak.label} (${this.formatScans(peak.value)})`;
   });
 
   readonly tooltipLeftPct = computed<number>(() => {
@@ -88,6 +88,7 @@ export class AnalyticsCurveCardComponent {
   }
 
   formatScans(value: number): string {
-    return `${value.toLocaleString('fr-FR')} scans`;
+    const suffix = value === 1 ? 'scan' : 'scans';
+    return `${value.toLocaleString('fr-FR')} ${suffix}`;
   }
 }
