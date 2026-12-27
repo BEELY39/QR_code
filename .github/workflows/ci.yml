@@ -14,6 +14,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
+permissions:
+  contents: read
+
 jobs:
   quality-gate:
     name: Frontend Quality Gate (Lint, Test, Build)
@@ -83,7 +86,18 @@ jobs:
             exit 0
           fi
           echo "Déclenchement du déploiement Dokploy..."
-          curl -fsS --max-time 30 -X POST -H "Content-Type: application/json" -d '{}' "$DOKPLOY_WEBHOOK_URL" > /dev/null
+          PAYLOAD=$(printf '{"ref":"refs/heads/main","commits":[],"head_commit":{"id":"%s","message":"CD GitHub Actions"}}' "${GITHUB_SHA}")
+          HTTP_CODE=$(curl -sS --max-time 30 -o /tmp/dokploy_response.txt -w "%{http_code}" \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Event: push" \
+            -d "$PAYLOAD" \
+            "$DOKPLOY_WEBHOOK_URL")
+          echo "Réponse Dokploy (HTTP $HTTP_CODE) : $(cat /tmp/dokploy_response.txt)"
+          if [ "$HTTP_CODE" -ne 200 ]; then
+            echo "::error::Le webhook Dokploy a renvoyé HTTP $HTTP_CODE au lieu de 200."
+            exit 1
+          fi
           echo "Webhook Dokploy accepté."
 
       - name: Verify Production Healthcheck (/actuator/health)
