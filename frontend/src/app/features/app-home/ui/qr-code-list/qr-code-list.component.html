@@ -84,7 +84,9 @@
             <th class="px-4 py-3 font-medium sm:px-6">QR Code / Campagne</th>
             <th class="px-3 py-3 font-medium sm:px-4">Type</th>
             <th class="px-3 py-3 font-medium sm:px-4">Lien court immuable</th>
-            <th class="hidden px-4 py-3 font-medium md:table-cell">Mis à jour</th>
+            <th class="px-3 py-3 text-right font-medium sm:px-4">Scans (7 j)</th>
+            <th class="hidden px-3 py-3 font-medium lg:table-cell">Pic horaire</th>
+            <th class="hidden px-4 py-3 font-medium xl:table-cell">Mis à jour</th>
             <th class="px-4 py-3 text-right font-medium sm:px-6">Actions</th>
           </tr>
         </thead>
@@ -111,9 +113,15 @@
               </td>
               <td class="px-3 py-3.5 sm:px-4 sm:py-4">
                 <div class="inline-flex items-center gap-2">
-                  <span class="rounded-lg bg-tint-violet px-2.5 py-1 font-qc-mono text-[12px] font-medium text-light-primary">
+                  <a
+                    [href]="qr.shortUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    [title]="qr.shortUrl"
+                    (click)="$event.stopPropagation()"
+                    class="rounded-lg bg-tint-violet px-2.5 py-1 font-qc-mono text-[12px] font-medium text-light-primary no-underline transition-colors hover:bg-light-surface-variant">
                     /r/{{ qr.shortCode }}
-                  </span>
+                  </a>
                   <button
                     type="button"
                     data-action="copy"
@@ -123,7 +131,13 @@
                   </button>
                 </div>
               </td>
-              <td class="hidden whitespace-nowrap px-4 py-4 font-qc-mono text-[12px] text-light-on-surface-variant md:table-cell">
+              <td class="whitespace-nowrap px-3 py-3.5 text-right font-qc-mono text-[13px] font-semibold tabular-nums text-light-on-surface sm:px-4 sm:py-4">
+                {{ scans7dFor(qr.id) }}
+              </td>
+              <td class="hidden whitespace-nowrap px-3 py-4 font-qc-mono text-[12px] text-light-primary tabular-nums lg:table-cell">
+                {{ peakRangeFor(qr.id) }}
+              </td>
+              <td class="hidden whitespace-nowrap px-4 py-4 font-qc-mono text-[12px] text-light-on-surface-variant xl:table-cell">
                 {{ qr.updatedAt | date:'dd/MM/yyyy HH:mm' }}
               </td>
               <td class="px-4 py-3.5 text-right sm:px-6 sm:py-4">

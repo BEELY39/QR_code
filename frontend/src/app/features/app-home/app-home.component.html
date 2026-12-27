@@ -43,6 +43,14 @@
         <div class="flex shrink-0 items-center gap-2">
           @if (viewState().kind === 'list' || viewState().kind === 'detail') {
             <button
+              type="button"
+              aria-label="Actualiser les statistiques"
+              title="Actualiser les statistiques"
+              (click)="refreshDashboard()"
+              class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-light-outline-variant bg-white text-light-on-surface-variant transition-colors hover:bg-light-surface-container hover:text-light-on-surface">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+            </button>
+            <button
               id="header-export-btn"
               type="button"
               (click)="handleReportExport('pdf')"
@@ -109,11 +117,25 @@
       <!-- Contenu principal piloté par union discriminée DashboardViewState -->
       @switch (viewState().kind) {
         @case ('list') {
-          <!-- 1. Rangée de 4 KPI analytiques (carte 1 dégradé violet + 3 cartes blanches élevées) -->
+          @if (analyticsState(); as anState) {
+            @if (anState.kind === 'error') {
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-medium text-amber-900">
+                <span>{{ anState.message }}</span>
+                <button
+                  type="button"
+                  (click)="loadAnalytics()"
+                  class="cursor-pointer rounded-full border border-amber-300 bg-white px-3 py-1 text-[12px] font-semibold text-amber-900">
+                  Réessayer
+                </button>
+              </div>
+            }
+          }
+
+          <!-- 1. Rangée de 4 KPI analytiques temps réel (carte 1 dégradé violet + 3 cartes blanches élevées) -->
           <section aria-label="Indicateurs clés" class="grid grid-cols-2 items-stretch gap-3 sm:gap-4 lg:grid-cols-4">
             <article class="flex flex-col justify-between gap-2 rounded-[20px] bg-gradient-to-br from-brand-violet to-light-primary p-4 text-white shadow-md sm:p-6">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-medium text-light-on-primary-container sm:text-[12px]">Scans totaux (7 j)</span>
+                <span class="text-[11px] font-medium text-light-on-primary-container sm:text-[12px]">Scans totaux {{ periodKpiSuffix() }}</span>
                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
                   <span class="material-symbols-outlined text-[18px] text-white" aria-hidden="true">qr_code_scanner</span>
                 </span>
@@ -172,8 +194,11 @@
             </article>
           </section>
 
-          <!-- 2. Courbe interactive des scans (Par heure / Après publication + 7j / 30j / Tout) -->
-          <app-analytics-curve-card [snapshot]="activeAnalytics()" />
+          <!-- 2. Courbe interactive des scans temps réel (Par heure / Après publication + 7j / 30j / Tout) -->
+          <app-analytics-curve-card
+            [snapshot]="activeAnalytics()"
+            [liveData]="true"
+            (periodChange)="handlePeriodChange($event)" />
 
           <!-- 3. Appareils & recommandation + Rapport sponsor prêt à envoyer -->
           <app-analytics-insights-row
@@ -208,6 +233,7 @@
                     [page]="readyState.page"
                     [copiedId]="copiedQrId()"
                     [selectedId]="selectedAnalyticsQrId()"
+                    [qrStats]="qrStatsMap()"
                     (createClick)="openCreate()"
                     (selectRowClick)="handleQrSelection($event.id)"
                     (viewClick)="openDetail($event)"
