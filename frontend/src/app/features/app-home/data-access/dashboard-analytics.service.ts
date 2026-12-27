@@ -4,6 +4,12 @@ import { firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../../../core/auth/api-base-url.token';
 import {
+  CountryDisplayItem,
+  countryCodeToFlag,
+  countryCodeToFrenchName,
+  formatCountryDisplay,
+} from '../../../core/utils/country-format';
+import {
   AnalyticsApiError,
   AnalyticsApiErrorCode,
   AnalyticsApiOverview,
@@ -89,21 +95,25 @@ export class DashboardAnalyticsService {
 
   toSnapshot(overview: AnalyticsApiOverview, meta: SnapshotContextMeta): DashboardAnalyticsSnapshot {
     const scansLabel = overview.totalScans.toLocaleString('fr-FR');
+    const countries: readonly CountryDisplayItem[] = overview.countryBreakdown.map((c) =>
+      formatCountryDisplay(c.countryCode, c.scans, c.sharePct),
+    );
+
     const topCountryLabel =
       overview.topCountryCode !== null
-        ? `${overview.topCountryCode} · ${overview.topCountryPct} %`
+        ? `${countryCodeToFlag(overview.topCountryCode)} ${countryCodeToFrenchName(overview.topCountryCode)} · ${overview.topCountryPct} %`
         : 'Aucune donnée';
 
-    const secondaryCountries = overview.countryBreakdown
+    const secondaryCountries = countries
       .slice(1, 4)
-      .map((c) => `${c.countryCode} ${c.sharePct} %`)
+      .map((c) => `${c.flag} ${c.code} ${c.sharePct} %`)
       .join(' · ');
 
     const countryBreakdownLabel =
       secondaryCountries.length > 0
         ? secondaryCountries
         : overview.topCountryCode !== null
-          ? '100 % sur cette zone (RGPD sans IP)'
+          ? '100 % sur cette zone · Survolez pour le détail'
           : 'Géolocalisation RGPD sans IP';
 
     const periodText = this.describePeriod(overview.period);
@@ -120,6 +130,7 @@ export class DashboardAnalyticsService {
       osSplitLabel: `iOS ${overview.iosPct} % · Android ${overview.androidPct} %`,
       topCountryLabel,
       countryBreakdownLabel,
+      countries,
       timeSlots: {
         nightPct: `${overview.timeSlots.nightPct} %`,
         morningPct: `${overview.timeSlots.morningPct} %`,

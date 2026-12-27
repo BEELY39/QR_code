@@ -30,6 +30,7 @@ const SAMPLE_OVERVIEW: AnalyticsApiOverview = {
   recommendationTitle: 'Publiez vers 18 h 00 pour maximiser le pic',
   recommendationDesc: '60 % des scans arrivent dans les 3 h suivant la mise en ligne.',
   hourlySeries: [
+    { label: '06 h', scans: 1 },
     { label: '08 h', scans: 2 },
     { label: '10 h', scans: 4 },
     { label: '12 h', scans: 6 },
@@ -37,7 +38,7 @@ const SAMPLE_OVERVIEW: AnalyticsApiOverview = {
     { label: '16 h', scans: 5 },
     { label: '18 h', scans: 7 },
     { label: '20 h', scans: 10 },
-    { label: '22 h', scans: 3 },
+    { label: '22 h', scans: 2 },
     { label: '00 h', scans: 1 },
   ],
   velocitySeries: [
@@ -98,9 +99,13 @@ describe('DashboardAnalyticsService (Catégorie 2)', () => {
 
     expect(snapshot.scansLabel).toBe('42');
     expect(snapshot.mobileShareLabel).toBe('90 %');
-    expect(snapshot.topCountryLabel).toBe('FR · 80 %');
-    expect(snapshot.countryBreakdownLabel).toContain('BE 20 %');
-    expect(snapshot.hourlySeries).toEqual([2, 4, 6, 4, 5, 7, 10, 3, 1]);
+    expect(snapshot.topCountryLabel).toBe('🇫🇷 France · 80 %');
+    expect(snapshot.countryBreakdownLabel).toContain('🇧🇪 BE 20 %');
+    expect(snapshot.countries).toEqual([
+      { code: 'FR', flag: '🇫🇷', name: 'France', scans: 34, sharePct: 80 },
+      { code: 'BE', flag: '🇧🇪', name: 'Belgique', scans: 8, sharePct: 20 },
+    ]);
+    expect(snapshot.hourlySeries).toEqual([1, 2, 4, 6, 4, 5, 7, 10, 2, 1]);
     expect(snapshot.velocitySeries).toEqual([12, 15, 7, 4, 3, 1]);
   });
 
