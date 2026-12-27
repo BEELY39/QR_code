@@ -2,6 +2,9 @@
 FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /workspace
 
+# Plafonne la RAM Maven pendant le docker build sur un VPS 4 Go (évite les pics mémoire)
+ENV MAVEN_OPTS="-Xmx384m -XX:+UseSerialGC"
+
 COPY mvnw pom.xml ./
 COPY .mvn .mvn
 RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
