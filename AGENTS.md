@@ -212,11 +212,15 @@ Plan détaillé, justification et checklist complète dans [`docs/tracking-archi
   sur `https://qrcode-craft.fr`, `https://api.qrcode-craft.fr` et `https://r.qrcode-craft.fr`
   (Dokploy `768 MiB`, `MAVEN_OPTS="-Xmx384m -XX:+UseSerialGC"`, DB-IP Lite `.mmdb` 120 Mo).
   Jalon n° 8, epic #250, issues #247 – #249 fermées.
-- **020 — Audience pays avec drapeaux natifs & Courbe horaire 06 h–00 h** : implémentée sur
-  `feat/020-audience-drapeaux-et-courbe-06h` (PR vers `dev`). Utilitaire pur `country-format.ts`
-  (drapeaux Unicode ISO-2 + `Intl.DisplayNames(['fr'])`, 0 dépendance npm), infobulle détaillée
-  au survol/focus de la carte « Audience principale », axe horaire 24 h démarrant à `06 h`
-  (10 tranches `06 h` → `00 h`, nuit `00h–06h`) et accord singulier/pluriel (`1 scan` / `N scans`).
-  Jalon n° 9, epic #255, issues #253 – #254.
-- **Suite prévue** : déploiement du Sprint 020 sur `main`, puis **Sprint 018** (`Campaign`,
+- **020 & 021 — Audience pays avec drapeaux natifs & CD automatique Dokploy** : PR
+  [#258](https://github.com/BEELY39/QR_code/pull/258) **fusionnée dans `main`** (`c1bff3d`) et
+  **en production**. Utilitaire pur `country-format.ts` (drapeaux Unicode ISO-2 +
+  `Intl.DisplayNames(['fr'])`, 0 dépendance npm), infobulle détaillée au survol/focus de la carte
+  « Audience principale », accord `1 scan` / `N scans`, et job CD `deploy-backend` dans
+  `.github/workflows/ci.yml` (`DOKPLOY_WEBHOOK_URL` + healthcheck `/actuator/health`).
+  Jalon n° 9, epic #255, issues #253 – #254 fermées.
+- **022 — Courbe horaire 24 h complète (`00 h` → `22 h`)** : implémentée sur
+  `feat/022-courbe-24h-complete` (12 tranches chronologiques exactes de 2 h de `00 h` à `22 h` dans
+  `AnalyticsService` et `AnalyticsCurveCardComponent`). Jalon n° 10, epic #260, issue #259.
+- **Suite prévue** : déploiement du Sprint 022 sur `main`, puis **Sprint 018** (`Campaign`,
   emplacements déclarés, tags, UTM, A/B testing).
