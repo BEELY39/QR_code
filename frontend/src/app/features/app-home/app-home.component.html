@@ -178,7 +178,9 @@
               </span>
             </article>
 
-            <article class="flex flex-col justify-between gap-2 rounded-[20px] border border-light-outline-variant bg-white p-4 shadow-sm sm:p-6">
+            <article
+              tabindex="0"
+              class="group relative flex flex-col justify-between gap-2 rounded-[20px] border border-light-outline-variant bg-white p-4 shadow-sm transition-colors hover:border-light-primary/40 focus:outline-none focus:ring-2 focus:ring-light-primary sm:p-6">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-medium text-light-on-surface-variant sm:text-[12px]">Audience principale</span>
                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tint-cyan">
@@ -188,9 +190,47 @@
               <p id="kpi-top-country" class="m-0 truncate font-qc-display text-[17px] font-bold text-light-on-surface sm:text-[20px]">
                 {{ activeAnalytics().topCountryLabel }}
               </p>
-              <span id="kpi-country-sub" class="font-qc-mono text-[11px] font-medium tabular-nums text-light-primary sm:text-[12px]">
+              <span id="kpi-country-sub" class="truncate font-qc-mono text-[11px] font-medium tabular-nums text-light-primary sm:text-[12px]">
                 {{ activeAnalytics().countryBreakdownLabel }}
               </span>
+
+              <!-- Infobulle détaillée au survol avec drapeaux & noms français (0 librairie externe) -->
+              <div
+                id="kpi-country-popover"
+                role="tooltip"
+                class="pointer-events-none invisible absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border border-dark-outline-variant bg-hero-deep p-4 text-dark-on-surface opacity-0 shadow-xl transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                <div class="mb-2.5 flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold uppercase tracking-wide text-dark-primary">Répartition par pays</span>
+                  <span class="rounded-full bg-white/10 px-2 py-0.5 font-qc-mono text-[10px] text-dark-on-surface-variant">RGPD sans IP</span>
+                </div>
+                @if (activeAnalytics().countries.length > 0) {
+                  <ul class="m-0 flex list-none flex-col gap-2.5 p-0">
+                    @for (country of activeAnalytics().countries; track country.code) {
+                      <li class="flex flex-col gap-1">
+                        <div class="flex items-center justify-between gap-2 text-[12px]">
+                          <span class="flex min-w-0 items-center gap-1.5 font-medium text-dark-on-surface">
+                            <span aria-hidden="true" class="text-[15px] leading-none">{{ country.flag }}</span>
+                            <span class="truncate">{{ country.name }}</span>
+                            <span class="rounded bg-white/10 px-1 py-0.5 font-qc-mono text-[10px] text-dark-on-surface-variant">{{ country.code }}</span>
+                          </span>
+                          <span class="shrink-0 font-qc-mono text-[11px] font-semibold tabular-nums text-dark-primary">
+                            {{ country.sharePct }} % ({{ country.scans }})
+                          </span>
+                        </div>
+                        <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                          <div
+                            class="h-full rounded-full bg-gradient-to-r from-brand-cyan to-brand-violet"
+                            [style.width.%]="country.sharePct"></div>
+                        </div>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="m-0 text-[12px] leading-relaxed text-dark-on-surface-variant">
+                    Les pays et drapeaux apparaîtront dès le premier scan géolocalisé via DB-IP Lite.
+                  </p>
+                }
+              </div>
             </article>
           </section>
 
