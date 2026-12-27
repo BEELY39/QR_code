@@ -6,7 +6,7 @@ package fr.qrcodecraft.api.user;
  */
 public final class TermsVersion {
 
-	public static final String CURRENT = "2026-12-27";
+	public static final String CURRENT = "2026-12-28";
 
 	private TermsVersion() {
 	}

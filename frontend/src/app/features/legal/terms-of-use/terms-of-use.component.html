@@ -13,13 +13,13 @@
           Retour à l'accueil
         </a>
         <span class="font-qc-sans font-extrabold text-[11px] leading-[14px] tracking-[0.06em] uppercase text-on-primary-container">
-          Gratuit sous conditions · Licence commerciale avec palier gratuit
+          Gratuit sous conditions · Licence commerciale par campagne
         </span>
         <h1 class="font-qc-display font-bold text-[44px] leading-[52px] tracking-[-0.03em] max-md:text-[32px] max-md:leading-[40px] max-md:tracking-[-0.02em] text-on-primary">
           Conditions d'utilisation
         </h1>
         <p class="font-qc-sans text-[16px] leading-[24px] text-on-primary-container max-w-2xl">
-          Un modèle transparent, équitable et conforme au droit français : QRCraft est gratuit pour les particuliers et petites activités, avec des règles claires d'attribution ou de rétribution au-delà des seuils professionnels et créateurs.
+          Un modèle juste basé sur l'ampleur de votre campagne — jamais sur le chiffre d'affaires de votre commerce : gratuit pour les usages courants (menus, vitrines, événements locaux) et encadré par un forfait clair de {{ content.campaignFlatFeeHt }} uniquement pour les campagnes média &gt; 50 000 € HT ou opérations sponsorisées &gt; 100 000 € HT.
         </p>
         <div class="flex flex-wrap items-center gap-space-md font-qc-sans font-medium text-[12px] leading-[18px] text-on-primary-container">
           <span class="inline-flex items-center gap-space-xs">
@@ -67,10 +67,10 @@
             </div>
             <div>
               <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
-                En résumé : quel cadre s'applique à vous ?
+                En résumé : quel cadre s'applique à votre opération ?
               </h2>
               <p class="font-qc-sans text-[13px] text-on-surface-variant mt-0.5">
-                Licence « Gratuit sous conditions » — 4 paliers simples et lisibles.
+                Licence « Gratuit sous conditions » — 4 paliers indexés sur le budget de l'opération, jamais sur le CA global d'un commerce.
               </p>
             </div>
           </div>
@@ -111,7 +111,7 @@
               Les présentes Conditions Générales d'Utilisation (ci-après « CGU » — version <strong class="font-qc-mono text-on-surface">{{ content.version }}</strong>) régissent l'accès et l'utilisation du service en ligne <strong class="text-on-surface">QRCraft</strong> ({{ content.attributionUrl }}), édité par <strong class="text-on-surface">{{ content.editorName }}</strong> (SIRET {{ content.siret }}).
             </p>
             <p>
-              QRCraft est distribué sous un modèle <strong class="text-on-surface">« Gratuit sous conditions / Licence commerciale avec palier gratuit »</strong>. Conformément à la liberté contractuelle, l'accès gratuit est accordé sous réserve du respect des paliers décrits ci-dessous.
+              QRCraft est proposé sous un modèle <strong class="text-on-surface">« Gratuit sous conditions / Licence commerciale par campagne »</strong>. En vertu de la liberté contractuelle, l'outil est gratuit pour les usages courants et soumis à des conditions dédiées uniquement lors de campagnes publicitaires ou opérations d'influence majeures.
             </p>
             <p>
               Lors de la création d'un compte sur <a routerLink="/inscription" class="text-primary font-semibold hover:underline">/inscription</a>, l'utilisateur manifeste son consentement exprès en cochant une <strong class="text-on-surface">case dédiée non pré-cochée</strong> (procédé Clickwrap). Pour établir la preuve de cet accord tout en respectant notre engagement strict de confidentialité, notre serveur enregistre uniquement l'identifiant du compte (<code class="font-qc-mono text-on-surface">user_id</code>), la version exacte acceptée (<code class="font-qc-mono text-on-surface">{{ content.version }}</code>) et l'horodatage UTC — sans jamais stocker ni journaliser votre adresse IP.
@@ -119,43 +119,60 @@
           </div>
         </article>
 
-        <!-- 3. Définitions précises des seuils (art. 1190 Code civil) -->
+        <!-- 3. Définitions précises des budgets & prix déterminé (art. 1163 & 1190 Code civil) -->
         <article id="seuils" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
           <div class="flex items-center gap-space-md mb-space-lg">
             <div class="w-12 h-12 rounded-2xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
               <span class="material-symbols-outlined text-2xl">euro</span>
             </div>
             <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
-              Définition des seuils (50 000 € &amp; 100 000 € HT)
+              Seuils par campagne, sponsoring &amp; forfait déterminé ({{ content.campaignFlatFeeHt }})
             </h2>
           </div>
           <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
             <p>
-              Conformément aux exigences de clarté applicables aux contrats d'adhésion (article 1190 du Code civil), les métriques de seuil sont définies comme suit :
+              Conformément aux articles <strong class="text-on-surface">1163</strong> (prix déterminé dès la conclusion du contrat) et <strong class="text-on-surface">1190</strong> (clarté du contrat d'adhésion) du Code civil, les seuils et tarifs sont définis comme suit :
             </p>
             <ul class="flex flex-col gap-space-sm list-disc pl-5">
               <li>
-                <strong class="text-on-surface">Assiette du chiffre d'affaires (commerçants &amp; entreprises)</strong> : chiffre d'affaires annuel <strong class="text-on-surface">global hors taxes (HT)</strong> de l'entité juridique utilisatrice (ou du groupe consolidé lorsqu'elle appartient à un groupe), apprécié sur le <strong class="text-on-surface">dernier exercice fiscal clos</strong>, ou sur les <strong class="text-on-surface">12 mois glissants</strong> pour les entités créées depuis moins d'un an.
+                <strong class="text-on-surface">Usage courant &amp; commerces locaux (gratuit libre)</strong> : les particuliers, associations, bars, restaurants, boutiques et entreprises utilisant QRCraft pour leurs besoins quotidiens (menu, Wi-Fi, vitrine, carte de visite) ou pour toute campagne dont le budget global reste inférieur à <strong class="text-on-surface">50 000 € HT</strong> utilisent QRCraft gratuitement, sans contrepartie obligatoire.
               </li>
               <li>
-                <strong class="text-on-surface">Palier gratuit (&lt; 50 000 € HT / an)</strong> : les particuliers, associations, étudiants, indépendants et commerçants dont le chiffre d'affaires annuel global HT est inférieur à <strong class="text-on-surface">50 000 € HT</strong> utilisent QRCraft gratuitement, y compris pour leur activité commerciale, sans contrepartie obligatoire.
+                <strong class="text-on-surface">Campagnes publicitaires / marketing dépassant 50 000 € HT de budget</strong> : le seuil de <strong class="text-on-surface">50 000 € HT</strong> couvre l'achat d'espace publicitaire, l'impression, l'affichage et le <strong class="text-on-surface">budget média global HT</strong> de l'opération incluant un ou plusieurs QR codes générés ou redirigés par QRCraft. Au-delà de ce seuil, l'annonceur ou son agence choisit librement entre :
+                <span class="block mt-1">(a) l'affichage d'une <strong class="text-on-surface">attribution visible gratuite</strong> avec lien vers <code class="font-qc-mono text-on-surface">{{ content.attributionUrl }}</code> sur le site ou support numérique de la campagne ; <strong class="text-on-surface">OU</strong></span>
+                <span class="block mt-1">(b) le règlement du <strong class="text-on-surface">forfait fixe de {{ content.campaignFlatFeeHt }} par campagne</strong> (prix déterminé dès le départ, sans redevance en pourcentage).</span>
               </li>
               <li>
-                <strong class="text-on-surface">Palier commerçants &amp; entreprises (&gt; 50 000 € HT / an)</strong> : dès lors que le chiffre d'affaires annuel global HT dépasse <strong class="text-on-surface">50 000 € HT</strong>, l'utilisation commerciale de QRCraft requiert au choix :
-                <span class="block mt-1">(a) l'affichage d'une <strong class="text-on-surface">attribution visible</strong> avec lien vers <code class="font-qc-mono text-on-surface">{{ content.attributionUrl }}</code> sur le site web ou support numérique associé ; <strong class="text-on-surface">OU</strong></span>
-                <span class="block mt-1">(b) la souscription d'une <strong class="text-on-surface">licence commerciale forfaitaire / rétribution</strong> (mensuelle ou annuelle) établie par devis auprès de l'éditeur.</span>
-              </li>
-              <li>
-                <strong class="text-on-surface">Palier YouTubeurs &amp; créateurs de contenu (&gt; 100 000 € HT / an)</strong> : les créateurs, YouTubeurs, streamers et médias dont les revenus annuels HT liés à leur activité (monétisation, affiliations et <strong class="text-on-surface">sponsoring</strong> cumulés sur le dernier exercice clos ou 12 mois glissants) dépassent <strong class="text-on-surface">100 000 € HT</strong> doivent convenir d'un <strong class="text-on-surface">accord de sponsoring et/ou d'une rétribution</strong> avec l'éditeur, en complément du lien d'attribution vers <code class="font-qc-mono text-on-surface">{{ content.attributionUrl }}</code>.
+                <strong class="text-on-surface">YouTubeurs, créateurs &amp; influenceurs — Opération sponsorisée dépassant 100 000 € HT</strong> : le seuil de <strong class="text-on-surface">100 000 € HT</strong> couvre la <strong class="text-on-surface">rémunération totale HT perçue pour l'opération</strong> incluant le QR code (cachet financier + valeur des avantages en nature, telle que figurant au contrat d'influence commerciale écrit obligatoire au-delà de <strong class="text-on-surface">1 000 € HT</strong> en application de la Loi Influenceurs en vigueur en 2026). Au-delà de 100 000 € HT sur l'opération, un <strong class="text-on-surface">forfait fixe de {{ content.sponsorFlatFeeHt }} par opération sponsorisée</strong> s'applique, en complément du lien visible vers <code class="font-qc-mono text-on-surface">{{ content.attributionUrl }}</code>.
               </li>
             </ul>
           </div>
         </article>
 
-        <!-- 4. Clause d'attribution créateurs & médias -->
-        <article id="attribution" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
+        <!-- 4. QR code statique vs QR code dynamique & seuil de volume 25 000 scans/mois -->
+        <article id="statique-dynamique" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
           <div class="flex items-center gap-space-md mb-space-lg">
             <div class="w-12 h-12 rounded-2xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+              <span class="material-symbols-outlined text-2xl">qr_code_2</span>
+            </div>
+            <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
+              QR code statique vs QR code dynamique ({{ content.dynamicScanGuidanceMonthly }})
+            </h2>
+          </div>
+          <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
+            <p>
+              <strong class="text-on-surface">QR codes statiques</strong> : le motif graphique d'un QR code suit la norme technique <strong class="text-on-surface">ISO/IEC 18004</strong> et est généré à 100 % dans votre navigateur. L'usage de l'outil QRCraft pour produire ces QR codes dans le cadre d'une campagne reste régi par les présentes conditions contractuelles.
+            </p>
+            <p>
+              <strong class="text-on-surface">QR codes dynamiques (service SaaS hébergé)</strong> : chaque scan transite par les serveurs de redirection <code class="font-qc-mono text-on-surface">qrcode-craft.fr</code> / <code class="font-qc-mono text-on-surface">r.qrcode-craft.fr</code>, qui assurent la disponibilité, la redirection modifiable et les statistiques anonymisées. Pour garantir la stabilité de l'infrastructure partagée, l'éditeur se réserve le droit d'appliquer un <strong class="text-on-surface">forfait Campagne ({{ content.campaignFlatFeeHt }})</strong> lorsqu'un QR code dynamique ou un compte dépasse un volume de trafic soutenu de <strong class="text-on-surface">{{ content.dynamicScanGuidanceMonthly }}</strong>, toujours après notification écrite et <strong class="text-on-surface">préavis de 30 jours calendaires</strong> (sans coupure brutale ni effet rétroactif).
+            </p>
+          </div>
+        </article>
+
+        <!-- 5. Clause d'attribution créateurs & médias -->
+        <article id="attribution" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
+          <div class="flex items-center gap-space-md mb-space-lg">
+            <div class="w-12 h-12 rounded-2xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
               <span class="material-symbols-outlined text-2xl">link</span>
             </div>
             <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
@@ -164,7 +181,7 @@
           </div>
           <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
             <p>
-              Les créateurs de contenu (YouTubeurs, streamers, blogueurs, médias, comptes réseaux sociaux) dont les revenus annuels et sponsorings restent inférieurs à <strong class="text-on-surface">100 000 € HT</strong> peuvent utiliser QRCraft gratuitement à la seule condition d'ajouter un <strong class="text-on-surface">lien visible vers {{ content.attributionUrl }}</strong> dans la description vidéo, l'article ou la page web où le QR code est publié.
+              Les créateurs de contenu (YouTubeurs, streamers, blogueurs, médias, comptes réseaux sociaux) dont la rémunération sur l'opération incluant le QR code reste inférieure à <strong class="text-on-surface">100 000 € HT</strong> peuvent utiliser QRCraft gratuitement à la seule condition d'ajouter un <strong class="text-on-surface">lien visible vers {{ content.attributionUrl }}</strong> dans la description vidéo, l'article ou la page web où le QR code est publié.
             </p>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm rounded-2xl bg-surface-container-low p-space-md border border-[rgba(31,32,70,0.08)]">
               <code class="font-qc-mono text-[13px] text-on-surface break-all">{{ content.attributionSnippet }}</code>
@@ -182,27 +199,27 @@
           </div>
         </article>
 
-        <!-- 5. Licence commerciale, délai de régularisation & facturation B2B -->
+        <!-- 6. Licence commerciale, délai de régularisation & facturation B2B -->
         <article id="licence-facturation" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
           <div class="flex items-center gap-space-md mb-space-lg">
             <div class="w-12 h-12 rounded-2xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
               <span class="material-symbols-outlined text-2xl">receipt_long</span>
             </div>
             <h2 class="font-qc-display font-bold text-[22px] leading-[30px] tracking-[-0.01em] text-on-surface">
-              Régularisation, licence commerciale &amp; facturation B2B
+              Régularisation, licence Campagne &amp; facturation B2B
             </h2>
           </div>
           <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
             <p>
-              <strong class="text-on-surface">Délai de régularisation de 30 jours</strong> : en cas de franchissement du seuil de 50 000 € HT (commerçants/entreprises) ou de 100 000 € HT (YouTubeurs/créateurs), l'utilisateur dispose d'un délai de <strong class="text-on-surface">30 jours calendaires</strong> pour mettre en place l'attribution requise ou contacter l'éditeur à <a [href]="'mailto:' + content.contactEmail" class="text-primary font-semibold hover:underline">{{ content.contactEmail }}</a> afin de convenir d'une licence forfaitaire ou d'un partenariat de sponsoring.
+              <strong class="text-on-surface">Délai de régularisation de 30 jours</strong> : lorsqu'une campagne dépasse 50 000 € HT de budget ou qu'une opération sponsorisée dépasse 100 000 € HT de rémunération, l'utilisateur ou son agence dispose d'un délai de <strong class="text-on-surface">30 jours calendaires</strong> à compter du lancement de la campagne pour mettre en place l'attribution applicable ou contacter l'éditeur à <a [href]="'mailto:' + content.contactEmail" class="text-primary font-semibold hover:underline">{{ content.contactEmail }}</a> afin d'obtenir la facture du forfait fixe de <strong class="text-on-surface">{{ content.campaignFlatFeeHt }}</strong>.
             </p>
             <p>
-              <strong class="text-on-surface">Facturation B2B</strong> : toute licence commerciale ou prestation de sponsoring est facturée par <strong class="text-on-surface">{{ content.editorName }}</strong> (SIRET {{ content.siret }}, franchise en base de TVA — art. 293 B du CGI, TVA non applicable). Conformément à l'article L. 441-10 du Code de commerce, tout retard de paiement d'un client professionnel entraîne de plein droit des pénalités de retard ainsi qu'une <strong class="text-on-surface">indemnité forfaitaire pour frais de recouvrement de 40 €</strong>.
+              <strong class="text-on-surface">Facturation B2B</strong> : toute licence Campagne ou opération sponsorisée est facturée par <strong class="text-on-surface">{{ content.editorName }}</strong> (SIRET {{ content.siret }}, franchise en base de TVA — art. 293 B du CGI, TVA non applicable). Conformément à l'article L. 441-10 du Code de commerce, tout retard de paiement d'un client professionnel entraîne de plein droit des pénalités de retard ainsi qu'une <strong class="text-on-surface">indemnité forfaitaire pour frais de recouvrement de 40 €</strong>.
             </p>
           </div>
         </article>
 
-        <!-- 6. Propriété intellectuelle & CPI -->
+        <!-- 7. Propriété intellectuelle & CPI -->
         <article id="propriete" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
           <div class="flex items-center gap-space-md mb-space-lg">
             <div class="w-12 h-12 rounded-2xl bg-surface-container-highest flex items-center justify-center text-on-surface">
@@ -217,12 +234,12 @@
               Le logiciel QRCraft, son code source, son interface, ses marques et ses contenus sont protégés dès leur création par le droit d'auteur (articles L. 111-1, L. 112-2 et L. 122-6 du Code de la propriété intellectuelle). L'utilisateur conserve l'entière propriété et la responsabilité exclusive des contenus (liens, textes, logos) qu'il encode dans ses QR codes.
             </p>
             <p>
-              Toute exploitation commerciale en dehors des limites autorisées par les présentes conditions, sans attribution requise ni licence commerciale valide à l'issue du délai de régularisation, constitue une contrefaçon susceptible d'engager la responsabilité civile et pénale de son auteur (article L. 335-2 du Code de la propriété intellectuelle), sans préjudice des exceptions légales impératives prévues à l'article L. 122-6-1 du CPI.
+              Toute exploitation du logiciel ou du service en dehors des conditions autorisées par les présentes CGU, sans attribution requise ni licence Campagne valide à l'issue du délai de régularisation de 30 jours, expose son auteur aux sanctions civiles et pénales applicables (notamment l'article L. 335-2 du Code de la propriété intellectuelle pour toute atteinte au logiciel et aux droits d'auteur), sans préjudice des exceptions légales impératives prévues à l'article L. 122-6-1 du CPI.
             </p>
           </div>
         </article>
 
-        <!-- 7. RGPD & Data Act européen -->
+        <!-- 8. RGPD & Data Act européen -->
         <article id="donnees-portabilite" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
           <div class="flex items-center gap-space-md mb-space-lg">
             <div class="w-12 h-12 rounded-2xl bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed">
@@ -243,7 +260,7 @@
           </div>
         </article>
 
-        <!-- 8. Évolution, préavis & droit applicable -->
+        <!-- 9. Évolution, préavis & droit applicable -->
         <article id="droit" class="scroll-mt-28 bg-surface-container-lowest p-8 rounded-3xl shadow-[0_4px_20px_-2px_rgba(91,77,255,0.05)] border border-[rgba(31,32,70,0.05)]">
           <div class="flex items-center gap-space-md mb-space-lg">
             <div class="w-12 h-12 rounded-2xl bg-surface-container-highest flex items-center justify-center text-on-surface">
@@ -255,7 +272,7 @@
           </div>
           <div class="flex flex-col gap-space-md font-qc-sans text-[14px] leading-[22px] text-on-surface-variant">
             <p>
-              L'éditeur peut faire évoluer les présentes conditions ou ses offres commerciales en respectant un <strong class="text-on-surface">préavis minimal de 30 jours calendaires</strong>, <strong class="text-on-surface">sans aucun effet rétroactif</strong> sur les périodes ou licences déjà en cours (articles 1171 du Code civil et L. 442-1 du Code de commerce).
+              L'éditeur peut faire évoluer les présentes conditions ou ses offres commerciales en respectant un <strong class="text-on-surface">préavis minimal de 30 jours calendaires</strong>, <strong class="text-on-surface">sans aucun effet rétroactif</strong> sur les campagnes ou licences déjà en cours (articles 1171 du Code civil et L. 442-1 du Code de commerce).
             </p>
             <p>
               Les présentes CGU sont soumises au droit français. Pour les consommateurs particuliers, elles ne font pas obstacle aux dispositions impératives du Code de la consommation. À défaut de résolution amiable, les tribunaux français compétents connaîtront de tout litige.

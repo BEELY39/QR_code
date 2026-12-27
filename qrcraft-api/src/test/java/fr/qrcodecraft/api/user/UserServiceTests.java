@@ -63,10 +63,12 @@ class UserServiceTests {
 			.extracting(ex -> ((GoogleLoginException) ex).reason())
 			.isEqualTo(GoogleLoginException.Reason.TERMS_NOT_ACCEPTED);
 
-		assertThatThrownBy(() -> serviceAt(T0).loginWithGoogle(identity("a@example.com", "Alice", null), "2020-01-01"))
+		assertThatThrownBy(() -> serviceAt(T0).loginWithGoogle(identity("a@example.com", "Alice", null), "2026-12-27"))
 			.isInstanceOf(GoogleLoginException.class)
 			.extracting(ex -> ((GoogleLoginException) ex).reason())
 			.isEqualTo(GoogleLoginException.Reason.TERMS_NOT_ACCEPTED);
+
+		assertThat(TermsVersion.CURRENT).isEqualTo("2026-12-28");
 
 		assertThat(repository.count()).isZero();
 	}

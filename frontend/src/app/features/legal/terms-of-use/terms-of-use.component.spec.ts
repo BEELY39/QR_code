@@ -26,13 +26,14 @@ describe('TermsOfUseComponent', () => {
 
   const text = (): string => (fixture.nativeElement as HTMLElement).textContent ?? '';
 
-  it('affiche le titre, la version des CGU et toutes les sections du sommaire', () => {
+  it('affiche le titre, la version 2026-12-28 des CGU et toutes les sections du sommaire', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('h1')?.textContent).toContain("Conditions d'utilisation");
-    expect(text()).toContain(TERMS_VERSION);
+    expect(TERMS_VERSION).toBe('2026-12-28');
+    expect(text()).toContain('2026-12-28');
 
     const sectionIds = fixture.componentInstance['sections'].map((s) => s.id);
-    expect(sectionIds.length).toBeGreaterThanOrEqual(6);
+    expect(sectionIds.length).toBeGreaterThanOrEqual(7);
     for (const id of sectionIds) {
       expect(el.querySelector(`#${id}`)).toBeTruthy();
     }
@@ -44,23 +45,31 @@ describe('TermsOfUseComponent', () => {
     expect(el.querySelector('app-footer')).toBeTruthy();
   });
 
-  it('présente clairement les 4 paliers (50 000 € pro, 100 000 € YouTubeurs/créateurs et lien qrcode-craft.fr)', () => {
+  it('indexe les seuils sur le budget de campagne (50 000 € HT) et le sponsoring (100 000 € HT) avec forfait fixe 500 € HT', () => {
     const content = text();
-    expect(content).toContain('50 000 €');
-    expect(content).toContain('100 000 €');
+    expect(content).toContain('50 000 € HT');
+    expect(content).toContain('100 000 € HT');
+    expect(content).toContain('500 € HT');
+    expect(content).toContain('budget');
+    expect(content).toContain('sponsoring');
     expect(content).toContain('https://qrcode-craft.fr');
     expect(content).toContain('dn.services.web@gmail.com');
     expect(content).toContain('Gratuit sous conditions');
-    expect(content).toContain('sponsoring');
+    expect(content).not.toContain('de chiffre d’affaires annuel global');
+    expect(content).not.toContain("de chiffre d'affaires annuel global");
   });
 
-  it('inclut les clauses impératives du droit français et européen (30 jours, 40 € B2B, Data Act, CPI)', () => {
+  it('inclut les clauses impératives (art. 1163 prix déterminé, Loi Influenceurs, ISO/IEC 18004, 25 000 scans/mois, 30 jours, 40 €, Data Act)', () => {
     const content = text();
+    expect(content).toContain('1163');
+    expect(content).toContain('1190');
+    expect(content).toContain('ISO/IEC 18004');
+    expect(content).toContain('25 000 scans');
+    expect(content).toContain('1 000 € HT');
     expect(content).toContain('30 jours');
     expect(content).toContain('40 €');
     expect(content).toContain('Data Act');
     expect(content).toContain('L. 335-2');
-    expect(content).toContain('1190');
   });
 
   it('configure le SEO canonique vers /conditions-utilisation/', () => {

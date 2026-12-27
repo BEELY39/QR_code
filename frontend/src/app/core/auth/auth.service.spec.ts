@@ -59,11 +59,11 @@ describe('AuthService', () => {
     });
 
     it('envoie la version des CGU acceptée quand elle est fournie', async () => {
-      const pending = service.loginWithGoogle('google-id-token', '2026-12-27');
+      const pending = service.loginWithGoogle('google-id-token', '2026-12-28');
 
       const req = http.expectOne(`${API}/api/auth/google`);
       expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual({ credential: 'google-id-token', termsVersion: '2026-12-27' });
+      expect(req.request.body).toEqual({ credential: 'google-id-token', termsVersion: '2026-12-28' });
       expect(req.request.withCredentials).toBe(true);
       req.flush({ user: USER, newAccount: true });
 
