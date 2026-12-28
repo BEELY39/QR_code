@@ -1,0 +1,47 @@
+<form [formGroup]="eventForm" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+  <div class="space-y-1">
+    <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-event-title">
+      Titre de l’événement *
+    </label>
+    <input
+      id="qr-event-title"
+      type="text"
+      formControlName="title"
+      placeholder="Ex: Vernissage & Cocktail"
+      class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+  </div>
+
+  <div class="space-y-1">
+    <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-event-location">
+      Lieu
+    </label>
+    <input
+      id="qr-event-location"
+      type="text"
+      formControlName="location"
+      placeholder="Ex: Galerie Bellecour, Lyon"
+      class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+  </div>
+
+  <div class="space-y-1">
+    <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-event-start">
+      Date de début
+    </label>
+    <input
+      id="qr-event-start"
+      type="date"
+      formControlName="startDate"
+      class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 text-sm text-qc-text focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+  </div>
+
+  <div class="space-y-1">
+    <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-event-end">
+      Date de fin
+    </label>
+    <input
+      id="qr-event-end"
+      type="date"
+      formControlName="endDate"
+      class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 text-sm text-qc-text focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+  </div>
+</form>

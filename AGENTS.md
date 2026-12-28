@@ -231,13 +231,17 @@ Plan détaillé, justification et checklist complète dans [`docs/tracking-archi
   (page SSG `/conditions-utilisation`, Clickwrap `/inscription`, Flyway V5 `terms_version` &
   `terms_accepted_at` sans IP). Jalon n° 11, epic #268, issues #265 – #267 et #269 fermées.
 - **024 — Refonte CGU sur budget campagne (> 50 k€ HT) & sponsoring (> 100 k€ HT) — forfait 500 € HT** :
-  implémentée localement sur `feat/024-cgu-budget-campagne-sponsoring` (144/144 tests back-end
-  Testcontainers PG 17, 266/266 tests Vitest, build SSG vert). Version CGU incrémentée à
-  `2026-12-28` (`TermsVersion.CURRENT` + `TERMS_VERSION`), assiette recalée sur le budget média
-  d'opération (> 50 000 € HT : attribution ou forfait fixe **500 € HT**, art. 1163 C. civ.) et
-  rémunération sponsoring créateur/YouTubeur (> 100 000 € HT : forfait fixe **500 € HT** + lien,
-  Loi Influenceurs 2026), distinction QR statique (`ISO/IEC 18004`) vs QR dynamique (seuil indicatif
-  `25 000 scans / mois` avec préavis 30 j), commerces locaux 100 % gratuits quel que soit leur CA.
-  Jalon n° 12, epic #274, issues #272 – #273.
-- **Suite prévue** : validation/PR du Sprint 024 vers `dev` puis `main`, puis **Sprint 018**
+  PR [#275](https://github.com/BEELY39/QR_code/pull/275) (`dev`) et PR
+  [#276](https://github.com/BEELY39/QR_code/pull/276) (`main`) **fusionnées et en production**
+  (CGU `2026-12-28`, art. 1163 C. civ., Loi Influenceurs 2026, QR statique `ISO/IEC 18004` vs QR
+  dynamique `25 000 scans / mois`). Jalon n° 12, epic #274, issues #272 – #273 fermées.
+- **025 — 6 nouveaux types de QR codes statiques dans le Studio (`vCard`, `E-mail`, `SMS`, `Téléphone`, `Localisation`, `Événement`)** :
+  implémentée localement sur `feat/025-types-qr-studio-statiques` (63/63 fichiers, 290/290 tests
+  Vitest, lint + build SSG verts). Studio public (`/`) enrichi à 9 types 100 % navigateur (sans
+  Facebook), formatters purs RFC 2426 / `mailto:` / `SMSTO:` / `tel:` / `geo:` / RFC 5545 `VEVENT`,
+  6 composants Dumb générés via Angular CLI (`vcard-form` multi-téléphones, `email-form`, `sms-form`,
+  `phone-form`, `location-form`, `event-form`), et espace connecté `/app` strictement verrouillé à la
+  compilation sur `TrackedInputMode` (`url` | `text` | `wifi`).
+  Jalon n° 13, epic #280, issues #277 – #279.
+- **Suite prévue** : validation/PR du Sprint 025 vers `dev` puis `main`, puis **Sprint 018**
   (`Campaign`, emplacements déclarés, tags, UTM, A/B testing).

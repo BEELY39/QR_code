@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, input, output, signal } f
 import { DatePipe } from '@angular/common';
 
 import { SavedQrCode, SavedQrCodePage } from '../../../../core/qr-codes/saved-qr-code.model';
-import { InputMode } from '../../../../core/models/live-qr.model';
+import { TrackedInputMode } from '../../../../core/models/live-qr.model';
 import { QrScanSummary } from '../../models/dashboard-analytics.model';
 
-export type QrListKindFilter = 'all' | InputMode;
+export type QrListKindFilter = 'all' | TrackedInputMode;
 
 /**
  * Liste paginée des QR codes enregistrés (Dumb component — aucune injection de service métier).
@@ -54,7 +54,7 @@ export class QrCodeListComponent {
     return this.qrStats()[qrId]?.peakRange ?? '—';
   }
 
-  protected kindLabel(kind: InputMode): string {
+  protected kindLabel(kind: TrackedInputMode): string {
     switch (kind) {
       case 'url':
         return 'Lien';

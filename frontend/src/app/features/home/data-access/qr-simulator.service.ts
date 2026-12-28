@@ -1,13 +1,79 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ColorPalette } from '../../../core/models/palette.model';
-import { GeneratorStatus, InputMode, QrPayload, WifiConfig, QrDesignOptions } from '../../../core/models/live-qr.model';
+import {
+  EmailConfig,
+  EventConfig,
+  GeneratorStatus,
+  InputMode,
+  LocationConfig,
+  PhoneConfig,
+  QrDesignOptions,
+  QrPayload,
+  SmsConfig,
+  VCardConfig,
+  WifiConfig,
+} from '../../../core/models/live-qr.model';
 import { formatWifiPayload } from '../../../core/utils/wifi-formatter';
+import {
+  formatEmailPayload,
+  formatEventPayload,
+  formatLocationPayload,
+  formatPhonePayload,
+  formatSmsPayload,
+  formatVCardPayload,
+} from '../../../core/utils/static-qr-formatters';
 import { QrEngineService } from '../../../core/services/qr-engine.service';
 import { DomExportService } from '../../../core/services/dom-export.service';
 import { PrintPackService } from '../../../core/services/print-pack.service';
 import { PrintPackContent, PrintPackFormat, PRINT_PACK_FORMATS } from '../../../core/models/print-pack.model';
 import { QR_CENTRAL_LOGO_BASE64 } from '../../../core/constants/qr-logo.constant';
 import { QrEngineOptions } from '../../../core/models/qr-engine.model';
+
+const DEFAULT_WIFI: WifiConfig = {
+  ssid: 'QRCraft-Guest',
+  encryption: 'WPA2',
+  password: 'password123',
+  hidden: false,
+};
+
+const DEFAULT_VCARD: VCardConfig = {
+  firstName: 'Camille',
+  lastName: 'Laurent',
+  phones: [{ type: 'CELL', number: '+33 6 12 34 56 78' }],
+  company: 'Atelier QRCraft',
+  jobTitle: 'Directrice artistique',
+  address: '12 Rue de la République, 69002 Lyon',
+  email: 'contact@atelier-exemple.fr',
+  website: 'https://qrcode-craft.fr',
+};
+
+const DEFAULT_EMAIL: EmailConfig = {
+  email: 'contact@monbistro.fr',
+  subject: 'Demande de réservation',
+  message: 'Bonjour, je souhaite réserver une table.',
+};
+
+const DEFAULT_SMS: SmsConfig = {
+  phone: '+33 6 12 34 56 78',
+  message: 'Bonjour, je souhaite plus d’informations.',
+};
+
+const DEFAULT_PHONE: PhoneConfig = {
+  phone: '+33 6 12 34 56 78',
+  label: 'Accueil',
+};
+
+const DEFAULT_LOCATION: LocationConfig = {
+  latitude: '48.856614',
+  longitude: '2.352222',
+};
+
+const DEFAULT_EVENT: EventConfig = {
+  title: 'Soirée d’ouverture',
+  location: 'Paris, France',
+  startDate: '2027-06-15',
+  endDate: '2027-06-15',
+};
 
 @Injectable({
   providedIn: 'root',
@@ -84,6 +150,13 @@ export class QrSimulatorService {
   readonly status = signal<GeneratorStatus>({ kind: 'idle' });
 
   readonly wifiConfig = signal<WifiConfig | null>(null);
+  readonly vcardConfig = signal<VCardConfig | null>(null);
+  readonly emailConfig = signal<EmailConfig | null>(null);
+  readonly smsConfig = signal<SmsConfig | null>(null);
+  readonly phoneConfig = signal<PhoneConfig | null>(null);
+  readonly locationConfig = signal<LocationConfig | null>(null);
+  readonly eventConfig = signal<EventConfig | null>(null);
+
   readonly design = signal<QrDesignOptions>({
     dotsStyle: 'rounded',
     dotsColor: { kind: 'single', color: '#000000' },
@@ -96,7 +169,7 @@ export class QrSimulatorService {
       font: 'Roboto',
       frameColor: '#000000',
       textColor: '#ffffff',
-    }
+    },
   });
 
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -120,28 +193,40 @@ export class QrSimulatorService {
         const targetUrl = effectiveRaw.match(/^https?:\/\//i)
           ? effectiveRaw
           : `https://${effectiveRaw}`;
-        return {
-          kind: 'url',
-          rawUrl: effectiveRaw,
-          targetUrl,
-        };
+        return { kind: 'url', rawUrl: effectiveRaw, targetUrl };
       }
       case 'text': {
         const fallbackText = 'QRCraft VIP Wi-Fi';
         const effectiveText = raw.length > 0 ? raw : fallbackText;
-        return {
-          kind: 'text',
-          content: effectiveText,
-        };
+        return { kind: 'text', content: effectiveText };
       }
       case 'wifi': {
-        const fallbackConfig: WifiConfig = { ssid: 'QRCraft-Guest', encryption: 'WPA2', password: 'password123', hidden: false };
-        const conf = this.wifiConfig() ?? fallbackConfig;
-        return {
-          kind: 'wifi',
-          config: conf,
-          rawString: formatWifiPayload(conf),
-        };
+        const conf = this.wifiConfig() ?? DEFAULT_WIFI;
+        return { kind: 'wifi', config: conf, rawString: formatWifiPayload(conf) };
+      }
+      case 'vcard': {
+        const conf = this.vcardConfig() ?? DEFAULT_VCARD;
+        return { kind: 'vcard', config: conf, rawString: formatVCardPayload(conf) };
+      }
+      case 'email': {
+        const conf = this.emailConfig() ?? DEFAULT_EMAIL;
+        return { kind: 'email', config: conf, rawString: formatEmailPayload(conf) };
+      }
+      case 'sms': {
+        const conf = this.smsConfig() ?? DEFAULT_SMS;
+        return { kind: 'sms', config: conf, rawString: formatSmsPayload(conf) };
+      }
+      case 'phone': {
+        const conf = this.phoneConfig() ?? DEFAULT_PHONE;
+        return { kind: 'phone', config: conf, rawString: formatPhonePayload(conf) };
+      }
+      case 'location': {
+        const conf = this.locationConfig() ?? DEFAULT_LOCATION;
+        return { kind: 'location', config: conf, rawString: formatLocationPayload(conf) };
+      }
+      case 'event': {
+        const conf = this.eventConfig() ?? DEFAULT_EVENT;
+        return { kind: 'event', config: conf, rawString: formatEventPayload(conf) };
       }
       default: {
         const _exhaustiveCheck: never = currentMode;
@@ -159,6 +244,24 @@ export class QrSimulatorService {
         return p.content;
       case 'wifi':
         return `Wi-Fi: ${p.config.ssid}`;
+      case 'vcard': {
+        const fullName = [p.config.firstName.trim(), p.config.lastName.trim()]
+          .filter((part) => part.length > 0)
+          .join(' ');
+        return fullName || p.config.company.trim() || 'Fiche contact vCard';
+      }
+      case 'email':
+        return p.config.email.trim() || 'Nouvel e-mail';
+      case 'sms':
+        return `SMS: ${p.config.phone.trim() || 'Message'}`;
+      case 'phone':
+        return p.config.label.trim()
+          ? `${p.config.label.trim()} · ${p.config.phone.trim()}`
+          : p.config.phone.trim() || 'Appel téléphonique';
+      case 'location':
+        return p.rawString.replace(/^geo:/, 'GPS: ');
+      case 'event':
+        return p.config.title.trim() || 'Événement';
       default: {
         const _exhaustiveCheck: never = p;
         throw new Error(`Payload non supporté: ${JSON.stringify(_exhaustiveCheck)}`);
@@ -211,7 +314,7 @@ export class QrSimulatorService {
   selectPalette(paletteId: string): void {
     this.selectedPaletteId.set(paletteId);
     const palette = this.selectedPalette();
-    this.design.update(d => ({
+    this.design.update((d) => ({
       ...d,
       dotsColor: {
         kind: 'gradient',
@@ -220,18 +323,18 @@ export class QrSimulatorService {
           rotation: 45,
           colorStops: [
             { offset: 0, color: palette.previewGradient.start },
-            { offset: 1, color: palette.previewGradient.end }
-          ]
-        }
+            { offset: 1, color: palette.previewGradient.end },
+          ],
+        },
       },
-      cornersColor: palette.previewGradient.start
+      cornersColor: palette.previewGradient.start,
     }));
     this.scheduleRegeneration(0);
   }
 
   setBottomText(newText: string): void {
     this.bottomText.set(newText);
-    this.design.update(d => ({
+    this.design.update((d) => ({
       ...d,
       frame: { ...d.frame, text: newText },
     }));
@@ -245,8 +348,56 @@ export class QrSimulatorService {
     this.scheduleRegeneration(150);
   }
 
+  setVCardConfig(config: VCardConfig): void {
+    this.vcardConfig.set(config);
+    if (this.mode() !== 'vcard') {
+      this.mode.set('vcard');
+    }
+    this.scheduleRegeneration(150);
+  }
+
+  setEmailConfig(config: EmailConfig): void {
+    this.emailConfig.set(config);
+    if (this.mode() !== 'email') {
+      this.mode.set('email');
+    }
+    this.scheduleRegeneration(150);
+  }
+
+  setSmsConfig(config: SmsConfig): void {
+    this.smsConfig.set(config);
+    if (this.mode() !== 'sms') {
+      this.mode.set('sms');
+    }
+    this.scheduleRegeneration(150);
+  }
+
+  setPhoneConfig(config: PhoneConfig): void {
+    this.phoneConfig.set(config);
+    if (this.mode() !== 'phone') {
+      this.mode.set('phone');
+    }
+    this.scheduleRegeneration(150);
+  }
+
+  setLocationConfig(config: LocationConfig): void {
+    this.locationConfig.set(config);
+    if (this.mode() !== 'location') {
+      this.mode.set('location');
+    }
+    this.scheduleRegeneration(150);
+  }
+
+  setEventConfig(config: EventConfig): void {
+    this.eventConfig.set(config);
+    if (this.mode() !== 'event') {
+      this.mode.set('event');
+    }
+    this.scheduleRegeneration(150);
+  }
+
   updateDesign(partialDesign: Partial<QrDesignOptions>): void {
-    this.design.update(d => {
+    this.design.update((d) => {
       const updatedFrame = partialDesign.frame ? { ...d.frame, ...partialDesign.frame } : d.frame;
       return {
         ...d,
@@ -264,8 +415,7 @@ export class QrSimulatorService {
     this.status.set({ kind: 'generating' });
 
     try {
-      const p = this.payload();
-      const dataToEncode = p.kind === 'url' ? p.targetUrl : (p.kind === 'text' ? p.content : p.rawString);
+      const dataToEncode = this.encodePayload(this.payload());
       const options = this.buildQrOptions(dataToEncode, false);
       const svgMarkup = await this.qrEngine.getSvgString(options);
       this.status.set({ kind: 'ready', svgMarkup });
@@ -277,11 +427,10 @@ export class QrSimulatorService {
 
   async downloadSvg(): Promise<void> {
     const p = this.payload();
-    const dataToEncode = p.kind === 'url' ? p.targetUrl : (p.kind === 'text' ? p.content : p.rawString);
-    const filename = p.kind === 'url' ? 'qrcraft-live-url' : (p.kind === 'text' ? 'qrcraft-live-text' : 'qrcraft-live-wifi');
+    const dataToEncode = this.encodePayload(p);
+    const filename = this.exportFilenameFor(p);
     const d = this.design();
 
-    // Si un cadre est actif et présent dans le DOM, capture et export SVG vectoriel complet
     if (d.frame.style !== 'none' && typeof document !== 'undefined') {
       const framedEl = document.getElementById('live-qr-framed-container');
       if (framedEl) {
@@ -297,11 +446,10 @@ export class QrSimulatorService {
 
   async downloadPng(): Promise<void> {
     const p = this.payload();
-    const dataToEncode = p.kind === 'url' ? p.targetUrl : (p.kind === 'text' ? p.content : p.rawString);
-    const filename = p.kind === 'url' ? 'qrcraft-live-url' : (p.kind === 'text' ? 'qrcraft-live-text' : 'qrcraft-live-wifi');
+    const dataToEncode = this.encodePayload(p);
+    const filename = this.exportFilenameFor(p);
     const d = this.design();
 
-    // Si un cadre est actif et présent dans le DOM, capture et export PNG haute fidélité
     if (d.frame.style !== 'none' && typeof document !== 'undefined') {
       const framedEl = document.getElementById('live-qr-framed-container');
       if (framedEl) {
@@ -315,17 +463,15 @@ export class QrSimulatorService {
     await this.qrEngine.download(options, filename, 'png');
   }
 
-
   /**
    * Textes imprimés sur le chevalet / l'affichette, déduits du mode courant.
-   * Le mot de passe Wi-Fi n'est jamais écrit en toutes lettres sur l'imprimé :
-   * il est déjà dans le QR code, l'afficher en clair n'apporte rien et exposerait
-   * la clé à quiconque photographie la feuille.
+   * Le mot de passe Wi-Fi n'est jamais écrit en toutes lettres sur l'imprimé.
    */
   buildPrintPackContent(withCredit: boolean): PrintPackContent {
     const p = this.payload();
     const credit = withCredit ? 'Créé avec QRCraft — qrcode-craft.fr' : null;
     const instruction = "Ouvrez l'appareil photo et visez le code";
+    const defaultTitle = this.design().frame.text?.trim() || 'Scannez-moi';
 
     switch (p.kind) {
       case 'wifi':
@@ -336,17 +482,49 @@ export class QrSimulatorService {
           credit,
         };
       case 'url':
+        return { title: defaultTitle, subtitle: this.displayUrl(), instruction, credit };
+      case 'text':
+        return { title: defaultTitle, subtitle: '', instruction, credit };
+      case 'vcard':
         return {
-          title: this.design().frame.text?.trim() || 'Scannez-moi',
+          title: 'Enregistrer le contact',
+          subtitle: this.displayUrl(),
+          instruction: `${instruction} — ajout direct au répertoire`,
+          credit,
+        };
+      case 'email':
+        return {
+          title: 'Écrivez-nous par e-mail',
           subtitle: this.displayUrl(),
           instruction,
           credit,
         };
-      case 'text':
+      case 'sms':
         return {
-          title: this.design().frame.text?.trim() || 'Scannez-moi',
-          subtitle: '',
+          title: 'Envoyez un SMS',
+          subtitle: this.displayUrl(),
           instruction,
+          credit,
+        };
+      case 'phone':
+        return {
+          title: 'Appelez-nous',
+          subtitle: this.displayUrl(),
+          instruction,
+          credit,
+        };
+      case 'location':
+        return {
+          title: 'Nous trouver',
+          subtitle: this.displayUrl(),
+          instruction: `${instruction} — ouvrir l’itinéraire GPS`,
+          credit,
+        };
+      case 'event':
+        return {
+          title: p.config.title.trim() || 'Événement',
+          subtitle: p.config.location.trim(),
+          instruction: `${instruction} — ajouter à votre agenda`,
           credit,
         };
       default: {
@@ -358,12 +536,9 @@ export class QrSimulatorService {
 
   /**
    * Génère et télécharge un imprimé prêt à poser (chevalet, affichette, étiquettes).
-   * Le QR est rendu à 1200 px sans cadre décoratif : le gabarit PDF apporte
-   * son propre habillage, et la zone de silence reste intacte.
    */
   async downloadPrintPack(format: PrintPackFormat, withCredit = true): Promise<void> {
-    const p = this.payload();
-    const dataToEncode = p.kind === 'url' ? p.targetUrl : (p.kind === 'text' ? p.content : p.rawString);
+    const dataToEncode = this.encodePayload(this.payload());
 
     const options: QrEngineOptions = {
       ...this.buildQrOptions(dataToEncode, true),
@@ -393,26 +568,70 @@ export class QrSimulatorService {
     });
   }
 
+  private encodePayload(p: QrPayload): string {
+    switch (p.kind) {
+      case 'url':
+        return p.targetUrl;
+      case 'text':
+        return p.content;
+      case 'wifi':
+      case 'vcard':
+      case 'email':
+      case 'sms':
+      case 'phone':
+      case 'location':
+      case 'event':
+        return p.rawString;
+      default: {
+        const exhaustive: never = p;
+        throw new Error(`Payload non supporté : ${JSON.stringify(exhaustive)}`);
+      }
+    }
+  }
+
+  private exportFilenameFor(p: QrPayload): string {
+    switch (p.kind) {
+      case 'url':
+        return 'qrcraft-live-url';
+      case 'text':
+        return 'qrcraft-live-text';
+      case 'wifi':
+        return 'qrcraft-live-wifi';
+      case 'vcard':
+        return 'qrcraft-live-vcard';
+      case 'email':
+        return 'qrcraft-live-email';
+      case 'sms':
+        return 'qrcraft-live-sms';
+      case 'phone':
+        return 'qrcraft-live-phone';
+      case 'location':
+        return 'qrcraft-live-location';
+      case 'event':
+        return 'qrcraft-live-event';
+      default: {
+        const exhaustive: never = p;
+        throw new Error(`Payload non supporté : ${JSON.stringify(exhaustive)}`);
+      }
+    }
+  }
+
   private buildQrOptions(dataToEncode: string, isDownload = false): QrEngineOptions {
     const d = this.design();
-    // Convert readonly colorStops to mutable to satisfy qr-code-styling typing
-    const dotsColorOpt = d.dotsColor.kind === 'single'
-      ? { color: d.dotsColor.color }
-      : { 
-          gradient: {
-            ...d.dotsColor.gradient,
-            colorStops: d.dotsColor.gradient.colorStops.map(s => ({ ...s }))
-          } 
-        };
+    const dotsColorOpt =
+      d.dotsColor.kind === 'single'
+        ? { color: d.dotsColor.color }
+        : {
+            gradient: {
+              ...d.dotsColor.gradient,
+              colorStops: d.dotsColor.gradient.colorStops.map((s) => ({ ...s })),
+            },
+          };
 
     return {
       width: isDownload ? 600 : 280,
       height: isDownload ? 600 : 280,
       data: dataToEncode,
-      // Quiet zone : la norme ISO/IEC 18004 impose 4 modules de blanc autour du code.
-      // À l'export sans cadre, rien n'entoure le QR : 12px (~0,7 module) faisait échouer
-      // les scans à l'impression ou sur fond coloré. 60px ≈ 3,5 à 4 modules.
-      // En aperçu, le cadre blanc (p-4/p-6) fournit déjà cette marge.
       margin: isDownload ? 60 : 8,
       image: d.customLogoBase64 || QR_CENTRAL_LOGO_BASE64,
       qrOptions: {
@@ -426,7 +645,7 @@ export class QrSimulatorService {
       },
       dotsOptions: {
         type: d.dotsStyle,
-        ...dotsColorOpt
+        ...dotsColorOpt,
       },
       cornersSquareOptions: {
         type: 'extra-rounded',

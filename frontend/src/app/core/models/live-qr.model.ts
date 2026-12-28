@@ -1,7 +1,18 @@
 import { ColorPalette } from './palette.model';
 
-/** Mode de saisie sélectionnable dans le simulateur */
-export type InputMode = 'url' | 'text' | 'wifi';
+/** Modes enregistrables et suivis dans l'espace connecté `/app` (QR codes dynamiques). */
+export type TrackedInputMode = 'url' | 'text' | 'wifi';
+
+/** Modes statiques exclusivement générés dans le navigateur (Studio public `/`, sans suivi). */
+export type StaticOnlyInputMode = 'vcard' | 'email' | 'sms' | 'phone' | 'location' | 'event';
+
+/** Mode de saisie sélectionnable dans le Studio (9 types, sans Facebook). */
+export type InputMode = TrackedInputMode | StaticOnlyInputMode;
+
+/** Type guard vérifiant qu'un mode est supporté par le suivi dynamique `/app`. */
+export function isTrackedInputMode(mode: InputMode): mode is TrackedInputMode {
+  return mode === 'url' || mode === 'text' || mode === 'wifi';
+}
 
 /** Type de chiffrement Wi-Fi supporté */
 export type WifiEncryption = 'WPA2' | 'WPA' | 'WEP' | 'nopass';
@@ -14,7 +25,61 @@ export interface WifiConfig {
   readonly hidden: boolean;
 }
 
-/** Union discriminée modélisant la charge utile encodée dans le QR code */
+/** Type d'entrée téléphonique pour une vCard 3.0 */
+export type VCardPhoneType = 'CELL' | 'HOME' | 'WORK' | 'FAX' | 'VOICE';
+
+/** Ligne téléphonique dans une vCard */
+export interface VCardPhoneEntry {
+  readonly type: VCardPhoneType;
+  readonly number: string;
+}
+
+/** Configuration de fiche contact vCard 3.0 */
+export interface VCardConfig {
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly phones: readonly VCardPhoneEntry[];
+  readonly company: string;
+  readonly jobTitle: string;
+  readonly address: string;
+  readonly email: string;
+  readonly website: string;
+}
+
+/** Configuration d'un QR code E-mail (`mailto:`) */
+export interface EmailConfig {
+  readonly email: string;
+  readonly subject: string;
+  readonly message: string;
+}
+
+/** Configuration d'un QR code SMS (`SMSTO:`) */
+export interface SmsConfig {
+  readonly phone: string;
+  readonly message: string;
+}
+
+/** Configuration d'un QR code Téléphone (`tel:`) */
+export interface PhoneConfig {
+  readonly phone: string;
+  readonly label: string;
+}
+
+/** Configuration d'un QR code Localisation GPS (`geo:`) */
+export interface LocationConfig {
+  readonly latitude: string;
+  readonly longitude: string;
+}
+
+/** Configuration d'un QR code Événement iCalendar (`VEVENT`) */
+export interface EventConfig {
+  readonly title: string;
+  readonly location: string;
+  readonly startDate: string;
+  readonly endDate: string;
+}
+
+/** Union discriminée modélisant la charge utile encodée dans le QR code (9 variantes exhaustives) */
 export type QrPayload =
   | {
       readonly kind: 'url';
@@ -28,6 +93,36 @@ export type QrPayload =
   | {
       readonly kind: 'wifi';
       readonly config: WifiConfig;
+      readonly rawString: string;
+    }
+  | {
+      readonly kind: 'vcard';
+      readonly config: VCardConfig;
+      readonly rawString: string;
+    }
+  | {
+      readonly kind: 'email';
+      readonly config: EmailConfig;
+      readonly rawString: string;
+    }
+  | {
+      readonly kind: 'sms';
+      readonly config: SmsConfig;
+      readonly rawString: string;
+    }
+  | {
+      readonly kind: 'phone';
+      readonly config: PhoneConfig;
+      readonly rawString: string;
+    }
+  | {
+      readonly kind: 'location';
+      readonly config: LocationConfig;
+      readonly rawString: string;
+    }
+  | {
+      readonly kind: 'event';
+      readonly config: EventConfig;
       readonly rawString: string;
     };
 
@@ -96,4 +191,3 @@ export interface LiveSimulatorState {
   readonly bottomText: string;
   readonly status: GeneratorStatus;
 }
-
