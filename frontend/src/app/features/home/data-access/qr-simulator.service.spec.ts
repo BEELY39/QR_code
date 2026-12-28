@@ -159,4 +159,65 @@ describe('QrSimulatorService (Catégorie 2 - Test Unitaire)', () => {
       );
     });
   });
+
+  describe('Sprint 025 - 6 nouveaux types statiques (vCard, E-mail, SMS, Téléphone, Localisation, Événement)', () => {
+    it('encode un QR vCard 3.0 et prépare son Pack impression', async () => {
+      service.setVCardConfig({
+        firstName: 'Léa',
+        lastName: 'Moreau',
+        phones: [{ type: 'CELL', number: '+33611223344' }],
+        company: 'Studio Nord',
+        jobTitle: 'Architecte',
+        address: '10 Rue Victor Hugo, Lyon',
+        email: 'lea@studionord.fr',
+        website: 'https://studionord.fr',
+      });
+
+      expect(service.mode()).toBe('vcard');
+      const p = service.payload();
+      expect(p.kind).toBe('vcard');
+      if (p.kind === 'vcard') {
+        expect(p.rawString).toContain('BEGIN:VCARD');
+        expect(p.rawString).toContain('FN:Léa Moreau');
+      }
+      expect(service.displayUrl()).toContain('Léa Moreau');
+      expect(service.buildPrintPackContent(true).subtitle).toContain('Léa Moreau');
+    });
+
+    it('encode E-mail, SMS, Téléphone, Localisation et Événement en chaînes standard', () => {
+      service.setEmailConfig({ email: 'pro@site.fr', subject: 'Devis', message: 'Bonjour' });
+      expect(service.payload()).toEqual(
+        expect.objectContaining({ kind: 'email', rawString: 'mailto:pro@site.fr?subject=Devis&body=Bonjour' })
+      );
+
+      service.setSmsConfig({ phone: '+33612345678', message: 'Salut' });
+      expect(service.payload()).toEqual(
+        expect.objectContaining({ kind: 'sms', rawString: 'SMSTO:+33612345678:Salut' })
+      );
+
+      service.setPhoneConfig({ phone: '+33 1 23 45 67 89', label: 'Standard' });
+      expect(service.payload()).toEqual(
+        expect.objectContaining({ kind: 'phone', rawString: 'tel:+33123456789' })
+      );
+
+      service.setLocationConfig({ latitude: '45.764043', longitude: '4.835659' });
+      expect(service.payload()).toEqual(
+        expect.objectContaining({ kind: 'location', rawString: 'geo:45.764043,4.835659' })
+      );
+
+      service.setEventConfig({
+        title: 'Salon Pro',
+        location: 'Paris',
+        startDate: '2027-06-01',
+        endDate: '2027-06-02',
+      });
+      const eventPayload = service.payload();
+      expect(eventPayload.kind).toBe('event');
+      if (eventPayload.kind === 'event') {
+        expect(eventPayload.rawString).toContain('BEGIN:VEVENT');
+        expect(eventPayload.rawString).toContain('SUMMARY:Salon Pro');
+        expect(eventPayload.rawString).toContain('DTSTART;VALUE=DATE:20270601');
+      }
+    });
+  });
 });

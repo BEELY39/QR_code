@@ -1,7 +1,14 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { ColorPalette } from '../../../core/models/palette.model';
-import { GeneratorStatus, InputMode, QrDesignOptions, WifiConfig } from '../../../core/models/live-qr.model';
+import {
+  GeneratorStatus,
+  InputMode,
+  QrDesignOptions,
+  TrackedInputMode,
+  WifiConfig,
+  isTrackedInputMode,
+} from '../../../core/models/live-qr.model';
 import { QrEngineOptions } from '../../../core/models/qr-engine.model';
 import { PrintPackContent, PrintPackFormat, PRINT_PACK_FORMATS } from '../../../core/models/print-pack.model';
 import { QR_CENTRAL_LOGO_BASE64 } from '../../../core/constants/qr-logo.constant';
@@ -95,7 +102,7 @@ export class DashboardQrEditorService {
   readonly shortCode = signal<string | null>(null);
   readonly shortUrl = signal<string | null>(null);
   readonly label = signal<string>('');
-  readonly mode = signal<InputMode>('url');
+  readonly mode = signal<TrackedInputMode>('url');
   readonly rawValue = signal<string>('https://qrcode-craft.fr');
   readonly wifiConfig = signal<WifiConfig | null>(DEFAULT_WIFI);
   readonly selectedPaletteId = signal<string>('violet-pop');
@@ -244,7 +251,7 @@ export class DashboardQrEditorService {
   }
 
   setMode(newMode: InputMode): void {
-    if (this.mode() === newMode) return;
+    if (!isTrackedInputMode(newMode) || this.mode() === newMode) return;
     this.mode.set(newMode);
     if (newMode === 'wifi' && !this.wifiConfig()) {
       this.wifiConfig.set({ ...DEFAULT_WIFI });
@@ -443,7 +450,7 @@ export class DashboardQrEditorService {
     });
   }
 
-  private buildPayload(currentMode: InputMode): SavedQrPayload {
+  private buildPayload(currentMode: TrackedInputMode): SavedQrPayload {
     switch (currentMode) {
       case 'url':
         return { kind: 'url', url: this.normalizeUrl(this.rawValue()) };

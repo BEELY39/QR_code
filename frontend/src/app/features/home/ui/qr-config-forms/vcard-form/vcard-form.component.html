@@ -1,0 +1,134 @@
+<form [formGroup]="vcardForm" class="space-y-3">
+  <!-- Prénom & Nom -->
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="space-y-1">
+      <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="vcard-first-name">
+        Prénom *
+      </label>
+      <input
+        id="vcard-first-name"
+        type="text"
+        formControlName="firstName"
+        placeholder="Ex: Marie"
+        class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+    </div>
+    <div class="space-y-1">
+      <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="vcard-last-name">
+        Nom
+      </label>
+      <input
+        id="vcard-last-name"
+        type="text"
+        formControlName="lastName"
+        placeholder="Ex: Curie"
+        class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+    </div>
+  </div>
+
+  <!-- Téléphones multiples -->
+  <div class="space-y-2" formArrayName="phones">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-bold uppercase tracking-wider text-qc-muted">Téléphone(s)</span>
+      <button
+        type="button"
+        id="vcard-add-phone-btn"
+        (click)="addPhone()"
+        class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-light-surface-container px-2.5 py-1 text-[11px] font-semibold text-light-primary transition-colors hover:bg-primary-fixed">
+        <span class="material-symbols-outlined text-[14px]" aria-hidden="true">add</span>
+        <span>Ajouter un numéro</span>
+      </button>
+    </div>
+
+    @for (phoneCtrl of phonesArray.controls; track $index) {
+      <div [formGroupName]="$index" class="flex items-center gap-2">
+        <select
+          [attr.aria-label]="'Type de téléphone ' + ($index + 1)"
+          formControlName="type"
+          class="w-[104px] shrink-0 rounded-qc-md border border-qc-input-line bg-qc-surface px-2.5 py-2 text-xs font-semibold text-qc-text focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20">
+          @for (opt of phoneTypeOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+        <input
+          type="tel"
+          formControlName="number"
+          placeholder="Ex: +33 6 12 34 56 78"
+          class="min-w-0 flex-1 rounded-qc-md border border-qc-input-line bg-qc-surface px-3 py-2 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+        @if (phonesArray.length > 1) {
+          <button
+            type="button"
+            (click)="removePhone($index)"
+            [attr.aria-label]="'Supprimer le numéro ' + ($index + 1)"
+            class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-qc-md border border-qc-input-line text-qc-muted transition-colors hover:border-qc-warning hover:text-qc-warning">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- Entreprise & Poste -->
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="space-y-1">
+      <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="vcard-company">
+        Entreprise
+      </label>
+      <input
+        id="vcard-company"
+        type="text"
+        formControlName="company"
+        placeholder="Ex: Atelier Lyon"
+        class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+    </div>
+    <div class="space-y-1">
+      <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="vcard-job-title">
+        Poste / Fonction
+      </label>
+      <input
+        id="vcard-job-title"
+        type="text"
+        formControlName="jobTitle"
+        placeholder="Ex: Gérant"
+        class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+    </div>
+  </div>
+
+  <!-- Adresse -->
+  <div class="space-y-1">
+    <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="vcard-address">
+      Adresse
+    </label>
+    <input
+      id="vcard-address"
+      type="text"
+      formControlName="address"
+      placeholder="Ex: 12 Rue de la République, 69002 Lyon"
+      class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+  </div>
+
+  <!-- E-mail & Site web -->
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="space-y-1">
+      <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="vcard-email">
+        E-mail
+      </label>
+      <input
+        id="vcard-email"
+        type="email"
+        formControlName="email"
+        placeholder="contact@exemple.fr"
+        class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+    </div>
+    <div class="space-y-1">
+      <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="vcard-website">
+        Site web
+      </label>
+      <input
+        id="vcard-website"
+        type="url"
+        formControlName="website"
+        placeholder="https://mon-site.fr"
+        class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+    </div>
+  </div>
+</form>

@@ -1,0 +1,32 @@
+<form [formGroup]="locationForm" class="space-y-2.5">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="space-y-1">
+      <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-location-lat">
+        Latitude *
+      </label>
+      <input
+        id="qr-location-lat"
+        type="text"
+        inputmode="decimal"
+        formControlName="latitude"
+        placeholder="48.856614"
+        class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 font-qc-mono text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+    </div>
+
+    <div class="space-y-1">
+      <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-location-lng">
+        Longitude *
+      </label>
+      <input
+        id="qr-location-lng"
+        type="text"
+        inputmode="decimal"
+        formControlName="longitude"
+        placeholder="2.352222"
+        class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 font-qc-mono text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+    </div>
+  </div>
+  <p class="m-0 text-[11px] text-qc-muted">
+    Astuce : clic droit sur Google Maps ou Apple Plans pour copier les coordonnées exactes (format <code class="font-qc-mono">geo:lat,lng</code>).
+  </p>
+</form>

@@ -1,0 +1,38 @@
+<form [formGroup]="emailForm" class="space-y-3">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class="space-y-1">
+      <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-email-address">
+        Adresse e-mail *
+      </label>
+      <input
+        id="qr-email-address"
+        type="email"
+        formControlName="email"
+        placeholder="contact@monbistro.fr"
+        class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+    </div>
+    <div class="space-y-1">
+      <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-email-subject">
+        Objet
+      </label>
+      <input
+        id="qr-email-subject"
+        type="text"
+        formControlName="subject"
+        placeholder="Ex: Demande de renseignement"
+        class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+    </div>
+  </div>
+
+  <div class="space-y-1">
+    <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-email-message">
+      Message pré-rempli
+    </label>
+    <textarea
+      id="qr-email-message"
+      rows="3"
+      formControlName="message"
+      placeholder="Bonjour, je souhaite obtenir plus d'informations…"
+      class="w-full resize-none rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20"></textarea>
+  </div>
+</form>

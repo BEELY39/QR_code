@@ -1,0 +1,25 @@
+<form [formGroup]="phoneForm" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+  <div class="space-y-1">
+    <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-phone-number">
+      Numéro à appeler *
+    </label>
+    <input
+      id="qr-phone-number"
+      type="tel"
+      formControlName="phone"
+      placeholder="Ex: +33 6 12 34 56 78"
+      class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+  </div>
+
+  <div class="space-y-1">
+    <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-phone-label">
+      Nom du contact (optionnel)
+    </label>
+    <input
+      id="qr-phone-label"
+      type="text"
+      formControlName="label"
+      placeholder="Ex: Accueil / Réservations"
+      class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+  </div>
+</form>

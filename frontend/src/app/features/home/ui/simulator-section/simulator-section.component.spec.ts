@@ -145,4 +145,48 @@ describe('SimulatorSectionComponent (Dumb Component)', () => {
       expect(toggle.checked).toBe(false);
     });
   });
+
+  describe('Sprint 025 — 9 types statiques en mode public vs 3 types suivis en mode embedded (/app)', () => {
+    const ALL_PUBLIC_MODES = ['url', 'vcard', 'text', 'email', 'sms', 'wifi', 'phone', 'location', 'event'] as const;
+
+    it('affiche les 9 types statiques en mode public et exclut Facebook', () => {
+      const el: HTMLElement = fixture.nativeElement;
+      for (const mode of ALL_PUBLIC_MODES) {
+        expect(el.querySelector(`#mode-toggle-${mode}`)).toBeTruthy();
+      }
+      expect(el.querySelector('#mode-toggle-facebook')).toBeNull();
+      expect((el.textContent ?? '').toLowerCase()).not.toContain('facebook');
+    });
+
+    it('limite strictement le sélecteur aux 3 types suivis (url, text, wifi) en mode embedded (/app)', () => {
+      fixture.componentRef.setInput('embedded', true);
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(el.querySelector('#mode-toggle-url')).toBeTruthy();
+      expect(el.querySelector('#mode-toggle-text')).toBeTruthy();
+      expect(el.querySelector('#mode-toggle-wifi')).toBeTruthy();
+
+      for (const staticOnly of ['vcard', 'email', 'sms', 'phone', 'location', 'event']) {
+        expect(el.querySelector(`#mode-toggle-${staticOnly}`)).toBeNull();
+      }
+    });
+
+    it('affiche le formulaire dédié correspondant à chacun des 6 nouveaux types', () => {
+      const mapping: readonly [string, string][] = [
+        ['vcard', 'app-vcard-form'],
+        ['email', 'app-email-form'],
+        ['sms', 'app-sms-form'],
+        ['phone', 'app-phone-form'],
+        ['location', 'app-location-form'],
+        ['event', 'app-event-form'],
+      ];
+
+      for (const [mode, selector] of mapping) {
+        fixture.componentRef.setInput('mode', mode);
+        fixture.detectChanges();
+        expect((fixture.nativeElement as HTMLElement).querySelector(selector)).toBeTruthy();
+      }
+    });
+  });
 });
