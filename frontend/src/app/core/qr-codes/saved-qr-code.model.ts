@@ -1,4 +1,4 @@
-import { DotStyleType, InputMode, QrColorConfig, QrFrameOptions, WifiEncryption } from '../models/live-qr.model';
+import { DotStyleType, QrColorConfig, QrFrameOptions, TrackedInputMode, WifiEncryption } from '../models/live-qr.model';
 
 /** Charge utile structurée stockée côté API (union discriminée, zéro `any`). */
 export type SavedQrPayload =
@@ -35,7 +35,7 @@ export interface SavedQrCode {
   readonly shortCode: string;
   readonly shortUrl: string;
   readonly label: string;
-  readonly kind: InputMode;
+  readonly kind: TrackedInputMode;
   readonly payload: SavedQrPayload;
   readonly design: SavedQrDesign;
   readonly createdAt: string;
@@ -45,7 +45,7 @@ export interface SavedQrCode {
 /** Corps envoyé à `POST /api/qr-codes` et `PUT /api/qr-codes/{id}`. */
 export interface SaveQrCodeInput {
   readonly label: string;
-  readonly kind: InputMode;
+  readonly kind: TrackedInputMode;
   readonly payload: SavedQrPayload;
   readonly design: SavedQrDesign;
 }

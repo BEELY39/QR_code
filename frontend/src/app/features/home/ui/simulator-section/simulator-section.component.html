@@ -21,58 +21,84 @@
     <!-- =============================================================== -->
     <div class="order-2 flex min-w-0 flex-col justify-center gap-4 p-1.5 sm:gap-5 sm:p-2.5 md:order-1 lg:p-3">
 
-      <!-- Type de contenu : 1 ligne compacte dès le mobile -->
+      <!-- Type de contenu : 9 types statiques en public (grille 3x3 équilibrée) | 3 types suivis dans /app -->
       <div class="flex flex-col gap-2">
         <span class="text-[13px] font-semibold text-light-on-surface sm:text-[14px]">Contenu</span>
-        <div class="grid w-full grid-cols-3 gap-1 rounded-full border border-light-outline-variant bg-light-surface-container p-1 sm:inline-flex sm:w-fit sm:items-center">
-          <button
-            type="button"
-            id="mode-toggle-url"
-            class="flex cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 py-2 text-center text-[12px] transition-colors sm:gap-1.5 sm:px-4 sm:text-[13px]"
-            [ngClass]="mode() === 'url' ? 'bg-light-primary font-semibold text-white shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
-            (click)="onModeSelect('url')">
-            <span class="material-symbols-outlined text-[16px] sm:text-[18px]">link</span>
-            <span class="truncate">Lien URL</span>
-          </button>
-          <button
-            type="button"
-            id="mode-toggle-text"
-            class="flex cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 py-2 text-center text-[12px] transition-colors sm:gap-1.5 sm:px-4 sm:text-[13px]"
-            [ngClass]="mode() === 'text' ? 'bg-light-primary font-semibold text-white shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
-            (click)="onModeSelect('text')">
-            <span class="material-symbols-outlined text-[16px] sm:text-[18px]">notes</span>
-            <span class="truncate">Texte</span>
-          </button>
-          <button
-            type="button"
-            id="mode-toggle-wifi"
-            class="flex cursor-pointer items-center justify-center gap-1 rounded-full px-2.5 py-2 text-center text-[12px] transition-colors sm:gap-1.5 sm:px-4 sm:text-[13px]"
-            [ngClass]="mode() === 'wifi' ? 'bg-light-primary font-semibold text-white shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
-            (click)="onModeSelect('wifi')">
-            <span class="material-symbols-outlined text-[16px] sm:text-[18px]">wifi</span>
-            <span class="truncate">Wi-Fi</span>
-          </button>
+        <div
+          [ngClass]="embedded()
+            ? 'grid w-full grid-cols-3 gap-1 rounded-full border border-light-outline-variant bg-light-surface-container p-1 sm:inline-flex sm:w-fit sm:items-center'
+            : 'grid w-full grid-cols-3 gap-1 rounded-2xl border border-light-outline-variant bg-light-surface-container p-1'">
+          @for (tab of visibleModeTabs(); track tab.mode) {
+            <button
+              type="button"
+              [id]="'mode-toggle-' + tab.mode"
+              class="flex cursor-pointer items-center justify-center gap-1 rounded-xl px-2 py-2 text-center text-[12px] transition-colors sm:gap-1.5 sm:px-3 sm:text-[12.5px]"
+              [ngClass]="mode() === tab.mode ? 'bg-light-primary font-semibold text-white shadow-sm' : 'font-medium text-light-on-surface-variant hover:text-light-on-surface'"
+              (click)="onModeSelect(tab.mode)">
+              <span class="material-symbols-outlined text-[16px] sm:text-[17px]" aria-hidden="true">{{ tab.icon }}</span>
+              <span class="truncate">{{ tab.label }}</span>
+            </button>
+          }
         </div>
       </div>
 
       <!-- Saisie -->
       <div class="flex flex-col gap-1.5">
-        @if (mode() === 'wifi') {
-          <app-wifi-form
-            [initialConfig]="wifiConfig()"
-            (configChange)="onWifiConfigChange($event)">
-          </app-wifi-form>
-        } @else {
-          <label class="text-[13px] font-semibold text-light-on-surface sm:text-[14px]" for="demo-input">
-            {{ mode() === 'url' ? 'URL de destination' : 'Texte brut' }}
-          </label>
-          <input
-            class="h-[44px] w-full rounded-qc-md border border-light-outline-variant bg-light-surface-container-low px-3.5 text-[14px] text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary sm:h-[46px] sm:px-4 sm:text-[15px]"
-            id="demo-input"
-            [placeholder]="mode() === 'url' ? 'Ex: bistro-paris.fr ou instagram.com/hotel' : 'Ex: Bonjour !'"
-            type="text"
-            [value]="currentInputValue()"
-            (input)="onValueInput($event)"/>
+        @switch (mode()) {
+          @case ('wifi') {
+            <app-wifi-form
+              [initialConfig]="wifiConfig()"
+              (configChange)="onWifiConfigChange($event)">
+            </app-wifi-form>
+          }
+          @case ('vcard') {
+            <app-vcard-form
+              [initialConfig]="vcardConfig()"
+              (configChange)="onVCardConfigChange($event)">
+            </app-vcard-form>
+          }
+          @case ('email') {
+            <app-email-form
+              [initialConfig]="emailConfig()"
+              (configChange)="onEmailConfigChange($event)">
+            </app-email-form>
+          }
+          @case ('sms') {
+            <app-sms-form
+              [initialConfig]="smsConfig()"
+              (configChange)="onSmsConfigChange($event)">
+            </app-sms-form>
+          }
+          @case ('phone') {
+            <app-phone-form
+              [initialConfig]="phoneConfig()"
+              (configChange)="onPhoneConfigChange($event)">
+            </app-phone-form>
+          }
+          @case ('location') {
+            <app-location-form
+              [initialConfig]="locationConfig()"
+              (configChange)="onLocationConfigChange($event)">
+            </app-location-form>
+          }
+          @case ('event') {
+            <app-event-form
+              [initialConfig]="eventConfig()"
+              (configChange)="onEventConfigChange($event)">
+            </app-event-form>
+          }
+          @default {
+            <label class="text-[13px] font-semibold text-light-on-surface sm:text-[14px]" for="demo-input">
+              {{ mode() === 'url' ? 'URL de destination' : 'Texte brut' }}
+            </label>
+            <input
+              class="h-[44px] w-full rounded-qc-md border border-light-outline-variant bg-light-surface-container-low px-3.5 text-[14px] text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary sm:h-[46px] sm:px-4 sm:text-[15px]"
+              id="demo-input"
+              [placeholder]="mode() === 'url' ? 'Ex: bistro-paris.fr ou instagram.com/hotel' : 'Ex: Bonjour !'"
+              type="text"
+              [value]="currentInputValue()"
+              (input)="onValueInput($event)"/>
+          }
         }
       </div>
 

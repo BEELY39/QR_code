@@ -1,0 +1,25 @@
+<form [formGroup]="smsForm" class="space-y-3">
+  <div class="space-y-1">
+    <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-sms-phone">
+      Numéro de téléphone *
+    </label>
+    <input
+      id="qr-sms-phone"
+      type="tel"
+      formControlName="phone"
+      placeholder="Ex: +33 6 12 34 56 78"
+      class="w-full rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20" />
+  </div>
+
+  <div class="space-y-1">
+    <label class="block text-xs font-bold uppercase tracking-wider text-qc-muted" for="qr-sms-message">
+      Message SMS
+    </label>
+    <textarea
+      id="qr-sms-message"
+      rows="3"
+      formControlName="message"
+      placeholder="Ex: Bonjour, je souhaite réserver une table ce soir."
+      class="w-full resize-none rounded-qc-md border border-qc-input-line bg-qc-surface px-3.5 py-2.5 text-sm text-qc-text placeholder:text-qc-subtle/50 focus:border-qc-accent focus:outline-none focus:ring-2 focus:ring-qc-accent/20"></textarea>
+  </div>
+</form>
